@@ -154,10 +154,20 @@ const PROJECT_FILTERS: Array<{ id: ProjectFilter; label: string }> = [
 ];
 
 const ASSISTANT_PROMPTS: Array<{ label: string; icon: typeof Video; to: string; search?: Record<string, string> }> = [
-  { label: "Create a YouTube video from an idea", icon: Video, to: "/videos", search: { new: "idea" } },
+  {
+    label: "Build a Telugu/Hindi/English video plan",
+    icon: Sparkles,
+    to: "/assistant",
+    search: { prompt: "Plan a 60-second creator video with hook, scenes, and narration script" },
+  },
+  {
+    label: "Create a YouTube video from an idea",
+    icon: Video,
+    to: "/assistant",
+    search: { prompt: "Create a YouTube video production plan from a topic idea" },
+  },
   { label: "Research a topic and build a video plan", icon: Lightbulb, to: "/research" },
-  { label: "Turn my script into a complete video", icon: FileText, to: "/videos", search: { new: "script" } },
-  { label: "Design a high-CTR video thumbnail", icon: Sparkles, to: "/thumbnails" },
+  { label: "Turn my script into a complete video", icon: FileText, to: "/create" },
 ];
 
 const STATUS = PROJECT_STATUS_BADGE;
@@ -422,27 +432,10 @@ function Dashboard() {
     e.preventDefault();
     const q = assistantQuery.trim();
     if (!q) {
-      openCreateMenu();
+      void navigate({ to: "/assistant" });
       return;
     }
-    const lower = q.toLowerCase();
-    if (lower.includes("research") || lower.includes("trend") || lower.includes("seo")) {
-      void navigate({ to: "/research" });
-      return;
-    }
-    if (lower.includes("thumbnail")) {
-      void navigate({ to: "/thumbnails" });
-      return;
-    }
-    if (lower.includes("carousel")) {
-      void navigate({ to: "/carousels" });
-      return;
-    }
-    if (lower.includes("script")) {
-      void navigate({ to: "/videos", search: { new: "script" } });
-      return;
-    }
-    void navigate({ to: "/create" });
+    void navigate({ to: "/assistant", search: { prompt: q } });
   }
 
   return (
@@ -495,7 +488,7 @@ function Dashboard() {
                   label="Total Projects"
                   value={countsQ.data?.projects ?? allProjects.length}
                   tone="primary"
-                  to="/videos"
+                  to="/projects"
                 />
                 <StatCard
                   icon={Activity}
@@ -612,7 +605,7 @@ function Dashboard() {
                   })}
                 </div>
               </div>
-              <Link to="/videos" className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1">
+              <Link to="/projects" className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1">
                 View All Projects <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -963,6 +956,12 @@ function Dashboard() {
                 <Send className="w-3.5 h-3.5" />
               </button>
             </form>
+            <div className="flex items-center justify-between pt-0.5">
+              <span className="text-[11px] text-muted-foreground">EN · TE · HI supported</span>
+              <Link to="/assistant" className="text-xs font-semibold text-primary hover:underline">
+                Open AI Assistant →
+              </Link>
+            </div>
           </section>
 
           {/* Getting Started Checklist (shown until completed) */}

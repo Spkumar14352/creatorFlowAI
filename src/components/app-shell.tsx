@@ -114,12 +114,14 @@ const SECTIONS: readonly NavSection[] = [
     label: "Workspace",
     items: [
       { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/videos", label: "Projects", icon: FolderKanban, moduleId: "videos" },
+      { to: "/projects", label: "Projects", icon: FolderKanban, moduleId: "videos" },
+      { to: "/assistant", label: "AI Assistant", icon: Sparkles },
     ],
   },
   {
     label: "Create",
     items: [
+      { to: "/create", label: "Create Project", icon: Plus },
       { to: "/videos", search: { new: "idea" }, label: "Video Studio", icon: Video },
       { to: "/create", search: { type: "documentary" }, label: "Documentary", icon: Film },
       { to: "/create", label: "AI Studio", icon: Bot },
@@ -921,7 +923,7 @@ function SidebarCredits() {
 function MobileTabBar({ isActive, onMore }: { isActive: (to: string) => boolean; onMore: () => void }) {
   const tabs: Array<{ to: string; label: string; icon: typeof Home }> = [
     { to: "/dashboard", label: "Home", icon: Home },
-    { to: "/videos", label: "Projects", icon: FolderKanban },
+    { to: "/projects", label: "Projects", icon: FolderKanban },
   ];
   const right: Array<{ to: string; label: string; icon: typeof Home }> = [
     { to: "/calendar", label: "Planner", icon: CalendarIcon },

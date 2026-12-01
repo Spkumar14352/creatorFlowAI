@@ -1,25 +1,30 @@
 # CreatorFlowAI V2 — Implementation Tracker
 
-Statuses: `Not Started` | `Planned` | `In Progress` | `Baseline Existing` | `V2 Complete` | `Verified` | `Blocked`
+**Last Updated:** 2026-12-01  
+**Branch:** `feature/creatorflowai-v2` (from `main` `a6d8969`)
+
+Statuses: `Not Started` | `Planned` | `In Progress` | `Baseline Existing` | `V2 Complete` | `V2 Complete (Mock Engine)` | `Verified` | `Blocked`
 
 ## Milestone Phases
 
 | Phase | Name | Status | Notes |
 |---|---|---|---|
-| 00 | Baseline Audit, Safe Branch & Plan | **Done (Pending Review)** | Branch `feature/creatorflowai-v2` active; audit, inventory, tracker, handoff complete. |
-| 01 | Shared Design System, Themes, Shell & Screen 01 | **Pending Plan Approval** | Ready to start upon owner approval. |
-| 02–10 | Screens 02–25 & Native Production Engines | Planned | Sequenced per `DEVELOPMENT-ROADMAP.md`. |
+| 00 | Baseline Audit, Safe Branch & Plan | **Done** | Branch `feature/creatorflowai-v2` established; docs initialized. |
+| 01 | Shared Design System, Themes, Shell & Screen 01 | **V2 Complete (Build/Type/Lint Verified; Pre-Auth Browser Checked)** | Commit `cf702c0` (17 files). V2 tokens, Dark/Light/System theme, `AppShell`, `Screen 01`. Auth routes await interactive login for live dashboard capture. |
+| 02 | Core Creator Workspace (Screens 02, 03, 04) + Mock FlowWriter | **V2 Complete (Build/Type/Lint Verified; Auth-Gated in Browser)** | Added `flow-writer.ts` (mock EN/TE/HI), `project-workspace.ts`, `/create` (Screen 02), `/projects` (Screen 03), `/assistant` (Screen 04), plus `app-shell.tsx`, `command-palette.tsx`, `dashboard.tsx` wiring. |
+| 03 | Production Foundation (Engine Router, Jobs, Estimator & RLS) | Planned | Next milestone after Phase 02 owner approval. |
+| 04–10 | Production Studios, Native Engines, Queue/Publishing, Commercial & E2E | Planned | Sequenced per `DEVELOPMENT-ROADMAP.md`. |
 
 ## All 25 Modules Status Matrix
 
 | # | Module | UI (V2) | Functionality | Integration | Production Readiness |
 |---|---|---|---|---|---|
-| 01 | Main Dashboard | Baseline Existing | Baseline Existing | Supabase + Query | Unverified |
-| 02 | Create New Project | Baseline Existing | Baseline Existing | Supabase + AI Fn | Unverified |
-| 03 | Projects Workspace | Baseline Existing | Partial | Supabase + IndexedDB | Unverified |
-| 04 | AI Assistant | Not Started | Not Started | None | Not Ready |
+| 01 | Main Dashboard | V2 Complete | Partial (Supabase + Mock preview/links) | Supabase + TanStack Query + `/projects` & `/assistant` links | Build/TSC/ESLint Pass (Auth UI unverified in headless browser) |
+| 02 | Create New Project | V2 Complete | Complete (Quick/Advanced, Draft Save 0 Credits, Mock/Live) | `project-workspace.ts` + `flow-writer.ts` Mock + `credit-costs.ts` | Build/TSC/ESLint Pass (Auth UI unverified) |
+| 03 | Projects Workspace | V2 Complete | Complete (Grid/List, Folders, Brands, Favorites, Rename/Dup/Archive/Delete) | `project-workspace.ts` + `useProjectDelete` + `listBrandKitsFn` | Build/TSC/ESLint Pass (Auth UI unverified) |
+| 04 | AI Assistant | V2 Complete (Mock Engine) | Complete (History, Chat, Plans, Approvals, EN/TE/HI, Draft creation) | `flow-writer.ts` Mock + `project-workspace.ts` | Mock Engine Ready (`INR 0` spend) |
 | 05 | AI Video Studio | Baseline Existing | Partial | fal.ai / OpenRouter | Beta (`video_generation` false) |
-| 06 | Documentary Studio | Partial (via `/create`) | Partial | OpenRouter + fal.ai | Beta |
+| 06 | Documentary Studio | Partial (via `/create?type=documentary`) | Partial | OpenRouter + fal.ai | Beta |
 | 07 | Script & Story Editor | Baseline Existing | Partial | OpenRouter + Local/DB | Unverified |
 | 08 | Storyboard & Blueprint Editor | Baseline Existing | Partial | Local + DB | Unverified |
 | 09 | Video Timeline Editor | Baseline Existing | Partial | Browser Canvas + Post-Gen DB | Beta |
@@ -44,13 +49,13 @@ Statuses: `Not Started` | `Planned` | `In Progress` | `Baseline Existing` | `V2 
 
 | Engine | Existing Foundation | Target V2 Status |
 |---|---|---|
+| `FlowWriter` | `ai-gateway.server.ts` + **`src/lib/engines/flow-writer.ts`** (Phase 02 Mock Contract) | **Mock Contract Active** (EN/TE/HI plan + script generator; live Qwen adapter planned in Phase 06) |
 | `FlowRender` | `src/lib/transcode.server.ts` (`ffmpeg-static`) + `video-renderer.ts` | Planned (Server FFmpeg composition) |
 | `FlowEditor` | `TimelineEditor.tsx`, `render-timeline.ts`, `studio.$rawId.tsx` | Planned (Non-destructive multi-track) |
 | `FlowAudio` | `MusicPicker.tsx`, `SfxEditor.tsx` | Planned (FFmpeg/Web Audio mixing) |
 | `FlowSubtitle` | `SubtitleEditor.tsx`, `subtitle-style-presets.ts` | Planned (Whisper/faster-whisper + SRT/VTT/burn-in) |
 | `FlowVoice` | `/api/tts` (ElevenLabs via fal) | Planned (Add Indic Parler-TTS / regional native) |
 | `FlowImage` | `/api/generate-image` (FLUX/Gemini via fal) | Planned (Local FLUX/ComfyUI contract) |
-| `FlowWriter` | `ai-gateway.server.ts` (OpenRouter) | Planned (Qwen local adapter contract) |
 | `FlowCharacter` | `CharacterLibrary.tsx`, `character-bible.ts` | Planned (Multi-view + consent + LoRA/ref) |
 | `FlowMotion` | `/api/generate-video-clip` (H3/Kling via fal) | Planned (Wan 2.2 contract) |
 | `FlowAutomation` | `generation-jobs.functions.ts`, `scheduled.server.ts` | Planned (Durable DAG queue) |

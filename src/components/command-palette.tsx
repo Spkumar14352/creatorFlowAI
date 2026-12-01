@@ -26,8 +26,9 @@ type Intent = {
 
 const NAV: Intent[] = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard", keywords: "home overview" },
-  { label: "Projects", icon: FolderKanban, to: "/videos", keywords: "all projects list" },
-  { label: "AI Studio", icon: Bot, to: "/create", keywords: "create new project studio" },
+  { label: "Projects", icon: FolderKanban, to: "/projects", keywords: "all projects list workspace" },
+  { label: "AI Assistant", icon: Sparkles, to: "/assistant", keywords: "chat copilot plan flowwriter" },
+  { label: "Create Project", icon: Bot, to: "/create", keywords: "create new project studio" },
   { label: "Research", icon: Search, to: "/research", keywords: "viral trends research" },
   { label: "AI Strategy", icon: Target, to: "/strategy", keywords: "strategy plan" },
   { label: "Planner", icon: CalendarIcon, to: "/calendar", keywords: "calendar schedule planner" },
