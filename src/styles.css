@@ -1,0 +1,206 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-neon-purple: var(--neon-purple);
+  --color-neon-pink: var(--neon-pink);
+  --color-neon-blue: var(--neon-blue);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* CreatorFlow AI — 2026 redesign: cool near-black + orange→pink brand gradient.
+   Same token names as before, so every existing page picks up the new look. */
+:root {
+  --radius: 0.9rem;
+
+  --background: #0B0B12;
+  --foreground: #F5F5F7;
+
+  --card: #14141D;
+  --card-foreground: #F5F5F7;
+
+  --popover: #161620;
+  --popover-foreground: #F5F5F7;
+
+  --primary: #F97316;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #1C1C28;
+  --secondary-foreground: #F5F5F7;
+
+  --muted: #1C1C28;
+  --muted-foreground: #9A9AAE;
+
+  --accent: #23232F;
+  --accent-foreground: #F5F5F7;
+
+  --destructive: #F43F5E;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #2A2A38;
+  --input: #2A2A38;
+  --ring: #F97316;
+
+  /* Brand accents */
+  --brand-orange: #F97316;
+  --brand-orange-glow: #FB923C;
+  --brand-pink: #EC4899;
+  --brand-amber: #F59E0B;
+  --surface: #14141D;
+  --surface-raised: #1C1C28;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --info: #38BDF8;
+
+  /* Legacy alias tokens kept so old class refs stay on-brand */
+  --neon-purple: #F97316;
+  --neon-pink:   #EC4899;
+  --neon-blue:   #F59E0B;
+
+  --gradient-primary: linear-gradient(90deg, #F97316, #EC4899);
+  --gradient-hero: radial-gradient(ellipse at top, rgb(249 115 22 / 0.22), transparent 60%),
+                   radial-gradient(ellipse at bottom right, rgb(236 72 153 / 0.18), transparent 60%);
+  --gradient-card: linear-gradient(180deg, #15151F, #13131B);
+  --shadow-glow: 0 8px 24px -8px rgb(236 72 153 / 0.55);
+  --shadow-glow-pink: 0 8px 28px -8px rgb(236 72 153 / 0.6);
+
+  --sidebar: #12121A;
+  --sidebar-foreground: #F5F5F7;
+  --sidebar-primary: #F97316;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #1C1C28;
+  --sidebar-accent-foreground: #F5F5F7;
+  --sidebar-border: #2A2A38;
+  --sidebar-ring: #F97316;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  /* Dark UI: native controls (scrollbars, date pickers, any <select> list)
+     render in dark mode instead of white-on-white. */
+  html { color-scheme: dark; }
+  select option, select optgroup {
+    background-color: var(--color-popover);
+    color: var(--color-popover-foreground);
+  }
+  html, body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse 70% 45% at 50% -15%, rgb(249 115 22 / 0.10), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 95% 0%, rgb(236 72 153 / 0.08), transparent 60%);
+    background-attachment: fixed;
+  }
+  h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+
+@utility glass {
+  background: var(--gradient-card);
+  border: 1px solid var(--border);
+}
+
+@utility input-base {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 120ms ease, background 120ms ease;
+
+  &:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgb(249 115 22 / 0.15);
+  }
+}
+
+@utility glow {
+  box-shadow: var(--shadow-glow);
+}
+
+@utility gradient-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility gradient-primary {
+  background: var(--gradient-primary);
+}
+
+@utility gradient-border {
+  position: relative;
+  background: var(--gradient-card);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Marquee for auto-scrolling testimonials */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 60s linear infinite;
+}
+.animate-marquee-slow {
+  animation: marquee 90s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee, .animate-marquee-slow { animation: none; }
+}
+
+/* Sliders use the brand colour instead of the browser's default blue. */
+input[type="range"] { accent-color: var(--brand-orange); }
+
+/* Website translator (public pages only): hide Google's own bar, tooltips and highlights. */
+.goog-te-banner-frame, iframe.skiptranslate, .skiptranslate > iframe, #goog-gt-tt, .goog-te-balloon-frame,
+.goog-tooltip, iframe.VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+body { top: 0 !important; }
+.goog-text-highlight, font[style*="background-color"] { background: none !important; box-shadow: none !important; }
