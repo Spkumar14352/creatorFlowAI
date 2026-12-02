@@ -45,6 +45,7 @@ import {
 } from "@/lib/project-workspace";
 import { PROJECT_STATUS_BADGE, PROJECT_TYPE_LABEL } from "@/lib/project-status";
 import { MockDataBadge } from "@/components/studio/page-primitives";
+import { createStandardVideoWorkflow } from "@/lib/production";
 
 export const Route = createFileRoute("/_authenticated/assistant")({
   validateSearch: (s: Record<string, unknown>): { prompt?: string; projectId?: string } => ({
@@ -372,6 +373,14 @@ function AiAssistantPage() {
     }
     setSavingDraftId(msgId);
     try {
+      const workflowPreview = createStandardVideoWorkflow({
+        userId: access.userId,
+        projectId: "pending",
+        title: plan.title,
+        productionMode: "smart_hybrid",
+        qualityStrategy: "economy",
+        language: plan.language === "Telugu" ? "te" : plan.language === "Hindi" ? "hi" : "en",
+      });
       const created = await createProjectDraft({
         userId: access.userId,
         title: plan.title,
@@ -388,7 +397,12 @@ function AiAssistantPage() {
         metadata: {
           created_via: "screen04_assistant",
           is_mock_draft: true,
-          production_plan: plan as unknown as Record<string, unknown>,
+          quality_strategy: "economy",
+          provider_mode: "hybrid",
+          production_plan: {
+            ...(plan as unknown as Record<string, unknown>),
+            workflow_preview: workflowPreview as unknown as Record<string, unknown>,
+          },
         },
       });
 

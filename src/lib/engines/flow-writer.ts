@@ -7,11 +7,13 @@
  * runs (INR 0 spend, no paid network calls).
  */
 import { estimateProjectCredits } from "@/lib/credit-costs";
+import { UNIFIED_MODEL_CATALOG } from "@/lib/production/model-catalog";
 
 export type FlowWriterProviderId = "flowwriter-mock" | "flowwriter-native-local" | "openrouter-live";
 
 export type FlowWriterModelOption = {
   id: FlowWriterProviderId;
+  catalogModelId: string;
   label: string;
   badge: string;
   available: boolean;
@@ -19,30 +21,37 @@ export type FlowWriterModelOption = {
   notes: string;
 };
 
+function catalogMeta(catalogId: string) {
+  return UNIFIED_MODEL_CATALOG.find((m) => m.id === catalogId);
+}
+
 export const FLOW_WRITER_MODELS: FlowWriterModelOption[] = [
   {
     id: "flowwriter-mock",
-    label: "FlowWriter Mock (Dev · Free)",
-    badge: "Mock",
+    catalogModelId: "flowwriter-mock",
+    label: catalogMeta("flowwriter-mock")?.displayName ?? "FlowWriter (Mock Offline)",
+    badge: catalogMeta("flowwriter-mock")?.badge ?? "Mock · ₹0",
     available: true,
     isMock: true,
-    notes: "Offline deterministic planner for English, Telugu, and Hindi.",
+    notes: catalogMeta("flowwriter-mock")?.notes ?? "Offline deterministic planner for EN/TE/HI.",
   },
   {
     id: "flowwriter-native-local",
-    label: "FlowWriter Native (Qwen Local · Contract)",
-    badge: "Planned",
+    catalogModelId: "flowwriter-qwen-native",
+    label: catalogMeta("flowwriter-qwen-native")?.displayName ?? "FlowWriter Qwen 2.5 (Planned Native)",
+    badge: catalogMeta("flowwriter-qwen-native")?.badge ?? "Requires GPU",
     available: false,
     isMock: true,
-    notes: "Future llama.cpp/Ollama local inference engine (Phase 06).",
+    notes: catalogMeta("flowwriter-qwen-native")?.hardwareRequirements.notes ?? "Requires CUDA GPU worker.",
   },
   {
     id: "openrouter-live",
-    label: "Gemini 2.5 Flash (Paid API · Approval Required)",
-    badge: "Disabled in Dev",
+    catalogModelId: "google/gemini-2.5-flash",
+    label: catalogMeta("google/gemini-2.5-flash")?.displayName ?? "Gemini 2.5 Flash (OpenRouter)",
+    badge: "Approval Required",
     available: false,
     isMock: false,
-    notes: "Live paid inference disabled in Phase 02 mock development.",
+    notes: "Live external API disabled during zero-spend dev testing unless explicitly enabled.",
   },
 ];
 

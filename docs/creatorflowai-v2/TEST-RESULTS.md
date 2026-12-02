@@ -1,28 +1,41 @@
 # CreatorFlowAI V2 — Verification & Test Results
 
-**Last Updated:** 2026-12-01  
+**Last Updated:** 2026-12-02 (Phase 03)  
 **Branch:** `feature/creatorflowai-v2`  
-**Local Dev URL:** `http://localhost:8081/` (Port `8080` was busy; Vite automatically bound `8081`)
+**Local Dev Server URL:** `http://localhost:8081/` (task-298 daemon)
 
-## 1. Static Checks & Build Validation (Post-Final Phase 02 Edit)
+## 1. Phase 03 Automated Unit, Integration & PoC Tests (`exit 0`, 13 / 13 PASS)
 
-| Check | Exact Command | Scope | Result | Notes |
-|---|---|---|---|---|
-| **TypeScript** | `.\node_modules\.bin\tsc.cmd --noEmit` | Full repository (incl. regenerated `routeTree.gen.ts`) | **PASS (`exit 0`)** | Initial run hit 1 TS error in `src/lib/project-workspace.ts:286` (`Record<string, unknown>` vs Supabase `Update` type); fixed cleanly and re-verified `exit 0`. |
-| **ESLint (Phase 02 files)** | `.\node_modules\.bin\eslint.cmd --rule "prettier/prettier: off" src/lib/engines/flow-writer.ts src/lib/project-workspace.ts src/routes/_authenticated/create.tsx src/routes/_authenticated/projects.index.tsx src/routes/_authenticated/assistant.tsx src/components/app-shell.tsx src/components/command-palette.tsx src/routes/_authenticated/dashboard.tsx` | All 8 Phase 02 created/modified files | **PASS (`exit 0`)** | `0` errors across all 8 files; `1` pre-existing warning (`react-refresh/only-export-components` on `openCommandPalette` in `src/components/command-palette.tsx:176`). `prettier/prettier` rule disabled due to pre-existing Windows CRLF line endings across repo. |
-| **ESLint (Repo default)** | `npm run lint` / `.\node_modules\.bin\eslint.cmd .` | Whole repo (baseline check) | **FAIL (`exit 1`, pre-existing)** | Reports repo-wide `prettier/prettier` CRLF `Delete \r` noise on untouched files + pre-existing baseline issues outside Phase 02 files. |
-| **Production Build** | `.\node_modules\.bin\vite.cmd build` | Client bundle + Nitro SSR server bundle + TanStack Router codegen | **PASS (`exit 0`, 6.06s)** | Emitted `.output/server/_ssr/create-*.mjs`, `_ssr/assistant-*.mjs`, `_ssr/dashboard-*.mjs`, and client bundles cleanly after final edits. |
-| **Unit / E2E Test Suite** | `tests/e2e/carousel-flow.py` | Carousel E2E (`package.json` defines no `npm test` script) | **Not Run** | Out of scope for Phase 02 & requires `LOVABLE_BROWSER_SUPABASE_*` test credentials. |
+- **Command:** `node scripts/run-phase03-tests.mjs`
+- **Duration:** `1219.25 ms`
+- **Tests Passed:** **13 / 13 (0 failed, 0 skipped)**
+  1. `FlowRender Local FFmpeg/FFprobe Proof of Concept: renders and validates real H.264/AAC MP4` — **PASS** (`793.55 ms`, output validated via `ffprobe`: `h264`, `aac`, `640x360`, `2s`, `36,975` bytes)
+  2. `Engine Registry includes all 15 proposed native engines with truthful statuses` — **PASS**
+  3. `Router: Native mode selects local/mock engines when eligible & supports EN/TE/HI` — **PASS**
+  4. `Router: Native mode refuses unauthorized fallback to paid external API when hardware lacks GPU` — **PASS**
+  5. `Router: Smart Hybrid refuses paid fallback unless explicitly authorized & enforces budget` — **PASS**
+  6. `Router: Premium mode enforces subscription tier, missing config, and budget ceiling` — **PASS**
+  7. `Cost Estimator: marks unknown pricing as unavailable (NEVER 0)` — **PASS**
+  8. `Cost Estimator: computes consistent multi-unit estimates & 0-credit draft` — **PASS**
+  9. `Credit Ledger: concurrent reservations cannot overspend; settlement & refund idempotent` — **PASS**
+  10. `Job Queue: idempotency, worker concurrency limit, stale lease recovery & cancel refund` — **PASS**
+  11. `Workflow DAG: dependency enforcement, parallel tasks, approval gates, pause/resume & Raw Visual Master` — **PASS**
+  12. `Media Assets: rejects invalid/zero-byte/token-URLs, blocks deleting referenced assets, blocks SSRF` — **PASS**
+  13. `E2E Acceptance Scenario (§27): project -> router -> estimate -> queue -> validate -> settle -> approval pause` — **PASS**
 
-## 2. Browser Verification (`http://localhost:8081/`)
+## 2. Static Checks & Production Build (Post-Final Phase 03 Edit)
 
-| Surface / Flow | Viewports Checked | Network / Console Errors | Result | Details |
-|---|---|---|---|---|
-| **Public Landing Page (`/`)** | Desktop `1440×900`, Tablet `768×1024`, Mobile `390×844` | `0` HTTP `>=400`, `0` console errors | **PASS (Verified)** | Desktop (`1424.8px` bodyWidth) & Mobile (`375.2px` with hamburger drawer) render cleanly. Minor pre-existing Tablet (`768×1024`) note on `/`: landing header nav links wrap onto 2–3 lines with minor horizontal scrollbar (`bodyWidth: 752.8px`). |
-| **Sign-In Gate (`/auth?next=%2Fdashboard`)** | Desktop `1440×900`, Tablet `768×1024`, Mobile `390×844` | `0` HTTP `>=400`, `0` console errors | **PASS (Verified)** | Navigating to `/dashboard` cleanly redirects to `/auth?next=%2Fdashboard`, confirming existing Supabase authentication enforcement is preserved. |
-| **Authenticated V2 Workflows (`/dashboard`, `/create`, `/projects`, `/assistant`)** | Targeted: `1440×900`, `768×1024`, `390×844` (Dark & Light) | N/A | **BLOCKED / AUTH_REQUIRED** | Headless browser session is unauthenticated (no test credentials configured, auth bypass prohibited per security rules). Live visual comparison & interactive walkthrough of Screens 01–04 await interactive user sign-in on `http://localhost:8081/auth`. |
+| Check | Exact Command | Result | Notes |
+|---|---|---|---|
+| **TypeScript** | `.\node_modules\.bin\tsc.cmd --noEmit` | **PASS (`exit 0`)** | Zero type errors across entire app & Phase 03 suite. |
+| **ESLint (Phase 03 files)** | `.\node_modules\.bin\eslint.cmd --rule "prettier/prettier: off" src/lib/production/... src/lib/providers/registry.server.ts src/lib/social-publish.server.ts src/lib/engines/flow-writer.ts src/lib/project-workspace.ts src/routes/_authenticated/create.tsx src/routes/_authenticated/assistant.tsx tests/phase03/... scripts/...` | **PASS (`exit 0`)** | **0 errors, 0 warnings** across all 22 Phase 03 files (`prettier/prettier` disabled for repo CRLF). |
+| **Production Build** | `.\node_modules\.bin\vite.cmd build` | **PASS (`exit 0`, 4.82s)** | Client + Nitro SSR server bundles built cleanly cleanly into `.output/`. |
 
-## 3. Financial & Security Guardrail Verification
-- **Additional Paid API Spend (`INR 0`):** Zero live calls made to `OPENROUTER_API_KEY` or `FAL_KEY`. Screen 04 (`/assistant`) and Screen 02 draft saving execute via offline `FlowWriter` mock (`0 credits`) and `createProjectDraft`.
-- **Auth / Access Control Preserved:** `PlanGate`, `HIDDEN_PATHS` (`/marketplace`, `/agents`), Supabase RLS, Razorpay pricing, and server credit guards untouched.
-- **No Production DB / GitHub Side Effects:** Zero production migrations executed; zero remote pushes or deployments performed.
+## 3. Persistent Local FlowRender Proof-of-Concept Output
+- **File:** `C:\Users\PrasannaKumarS\.gemini\antigravity\brain\eacfe76c-3b7d-4972-8fe3-fd80917d7f26\scratch\flowrender-poc\flowrender-poc.mp4`
+- **FFprobe Telemetry:** `formatName: "mov,mp4,m4a,3gp,3g2,mj2"`, `videoCodec: "h264"`, `audioCodec: "aac"`, `width: 640`, `height: 360`, `durationSec: 2`, `byteSize: 36975`.
+
+## 4. Database, Auth & Spend Disclosures
+- **Migrations:** Draft migration `supabase/migrations/20261202000100_phase03_production_foundation.sql` was **not** executed against the live Supabase database; SQL apply/DB integration remains unverified until applied to an isolated staging/local Supabase instance with owner approval.
+- **Browser Auth Note:** Public `/` & `/auth?next=%2Fdashboard` auth redirects were verified in Phase 02 browser checks; interactive authenticated browser capture of `/dashboard`, `/create`, `/projects`, `/assistant` awaits owner sign-in (for Google OAuth on `localhost`, add `http://localhost:8080/**` and `http://localhost:8081/**` in Supabase Auth Redirect URLs, or sign in via Email/Password).
+- **Actual Additional API Expenditure:** **`INR 0`** (Zero live external API calls executed).
