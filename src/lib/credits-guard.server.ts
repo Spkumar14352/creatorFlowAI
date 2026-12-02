@@ -106,6 +106,8 @@ export type ChargeOptions = {
   jobTag?: string | null;
   description?: string;
   idempotencyKey?: string;
+  /** User-scoped RLS Supabase client for tier/plan reads before privileged credit RPC. */
+  userClient?: import("@supabase/supabase-js").SupabaseClient<import("@/integrations/supabase/types").Database>;
 };
 
 export type Reservation = {
@@ -126,7 +128,7 @@ export async function chargeCredits(opts: ChargeOptions): Promise<Reservation> {
   const amount = Math.max(0, Math.floor(opts.amount ?? ACTION_COSTS[opts.action as ChargeAction] ?? 1));
   // Plan gate: actions that belong to a paid feature are refused before any credits move.
   const { assertActionAllowed } = await import("@/lib/plan-access.server");
-  await assertActionAllowed(opts.userId, opts.action);
+  await assertActionAllowed(opts.userId, opts.action, opts.userClient);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const idempotencyKey = opts.idempotencyKey ?? `${opts.userId}:${opts.action}:${randomKey()}`;
 
@@ -212,7 +214,10 @@ export async function withCharge<T>(opts: ChargeOptions, work: () => Promise<T>)
  */
 export function chargeMiddleware(action: string, amount?: number) {
   return createMiddleware({ type: "function" }).server(async ({ next, context }) => {
-    const ctx = context as unknown as { userId?: string };
+    const ctx = context as unknown as {
+      userId?: string;
+      supabase?: import("@supabase/supabase-js").SupabaseClient<import("@/integrations/supabase/types").Database>;
+    };
     if (!ctx.userId) {
       // Should not happen when placed after requireSupabaseAuth.
       throw new Error("chargeMiddleware requires requireSupabaseAuth first");
@@ -222,6 +227,7 @@ export function chargeMiddleware(action: string, amount?: number) {
       action,
       amount,
       description: action,
+      userClient: ctx.supabase,
     });
     try {
       const result = await next();

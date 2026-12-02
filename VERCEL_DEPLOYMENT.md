@@ -1,113 +1,88 @@
-# Vercel Deployment Checklist — CreatorFlow AI
+# Vercel & Independent Local Deployment Guide — CreatorFlow AI
 
-This project is a TanStack Start app backed by Lovable Cloud (Supabase). It
-runs on Lovable hosting out of the box; deploying to Vercel requires the
-extra configuration below.
+This project is a TanStack Start application backed by **Supabase** (`xjqbhktzhhivbpgnqwgm`) and compatible with **standalone local Node/Vite development** and **Vercel** hosting (without requiring Lovable Cloud).
 
 ---
 
-## 1. Environment variables (Vercel → Project → Settings → Environment Variables)
+## 1. Local Development Environment Files
 
-Add to **Production**, **Preview**, and **Development**:
+Vite and `vite.config.ts` load environment variables in precedence order:
+1. Shell environment variables
+2. `.env.local` (**gitignored — put all server secrets here, never in `.env`**)
+3. `.env` (currently tracks public Supabase URL/project ID/publishable key only)
 
-### Client-side (safe to expose, `VITE_*` are inlined at build time)
+See [`.env.example`](./.env.example) for the complete safe template.
 
-| Name | Value |
-| ---- | ----- |
+---
+
+## 2. Environment Variables (Vercel → Project → Settings → Environment Variables)
+
+Configure separately for **Production**, **Preview**, and **Development** as needed:
+
+### Client-side (safe to expose; `VITE_*` are inlined at build time)
+
+| Name | Notes / Example Placeholder |
+| ---- | --------------------------- |
 | `VITE_SUPABASE_URL` | `https://xjqbhktzhhivbpgnqwgm.supabase.co` |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_rTmxuh-mF0wnGzqOV2VEQA_3zYCZMc_` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase Dashboard → Project Settings → API → Publishable / `anon` key |
 | `VITE_SUPABASE_PROJECT_ID` | `xjqbhktzhhivbpgnqwgm` |
 
-### Server-side (server functions / API routes only — never prefix with `VITE_`)
+### Server-side (server functions / API routes only — NEVER prefix with `VITE_`)
 
-| Name | Notes |
-| ---- | ----- |
-| `SUPABASE_URL` | same as above |
-| `SUPABASE_PUBLISHABLE_KEY` | same as above |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project → API → `service_role`. **Server-only.** |
-| `RAZORPAY_KEY_ID` | Razorpay dashboard → API Keys |
-| `RAZORPAY_KEY_SECRET` | Razorpay dashboard → API Keys |
-| `RAZORPAY_WEBHOOK_SECRET` | Razorpay dashboard → Webhooks |
-| `OPENROUTER_API_KEY` | **Required for all text AI** (captions, scripts, SEO, research, strategy…). openrouter.ai → Keys |
-| `FAL_KEY` | **Required for images, voice and Model Studio.** fal.ai → Dashboard → Keys |
-| `PIXABAY_API_KEY` | Optional — enables free stock photos & videos (0 credits) in the Asset Library and Image studio. Free key: pixabay.com/api/docs (sign in, key is shown on the page) |
-| `AI_MODEL_MAP` | Optional JSON to swap text models, e.g. `{"openai/gpt-5.5":"openai/gpt-5.5"}` |
-| `LOVABLE_API_KEY` | Not needed on Vercel. Only used as a fallback when hosted on Lovable |
+| Name | Where to Obtain / Notes |
+| ---- | ----------------------- |
+| `SUPABASE_URL` | Same as `VITE_SUPABASE_URL` |
+| `SUPABASE_PUBLISHABLE_KEY` | Same as `VITE_SUPABASE_PUBLISHABLE_KEY` |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Required for server credit RPCs (`reserve_credits`, `finalize_credits`), webhooks, and cron hooks.** Obtain from Supabase Dashboard → Project Settings → API → Legacy `service_role` secret. **Server-only.** |
+| `SUPABASE_SECRET_KEY` | *Optional fallback (`sb_secret_*`).* `client.server.ts` supports it as a fallback, though `SUPABASE_SERVICE_ROLE_KEY` remains recommended for full compatibility until all consumers/Edge Functions are verified against `sb_secret_*`. |
+| `OPENROUTER_API_KEY` | **Required for text AI** (Publish Kit, captions, scripts, SEO, research, strategy). Obtain from `openrouter.ai`. |
+| `FAL_KEY` | **Required for external cloud image/voice/Model Studio**. Obtain from `fal.ai`. |
+| `RAZORPAY_KEY_ID` | Razorpay Dashboard → API Keys |
+| `RAZORPAY_KEY_SECRET` | Razorpay Dashboard → API Keys (**Server-only**) |
+| `RAZORPAY_WEBHOOK_SECRET` | Razorpay Dashboard → Webhooks (**Server-only**) |
+| `PIXABAY_API_KEY` | Optional — free stock media in Library / Image Studio |
+| `AI_MODEL_MAP` | Optional JSON override map (e.g. `{"openai/gpt-5.5":"google/gemini-2.5-flash"}`) |
+| `USE_MOCK_AI` | Optional `"true"` in **local non-production dev only** to preview Publish Kit without paid AI spend (`INR 0`) |
+| `LOVABLE_API_KEY` | Legacy optional fallback only when hosted on Lovable. **Not needed** locally or on Vercel. |
 
-After adding/changing any variable, **redeploy** — Vercel does not hot-reload env.
-
----
-
-## 2. Google OAuth (BYO credentials — required on Vercel)
-
-Lovable's managed Google OAuth (`/~oauth/initiate`) only works on
-`*.lovable.app` domains. On Vercel you must provide your own Google client.
-
-### 2a. Google Cloud Console → APIs & Services → Credentials
-
-Create an **OAuth 2.0 Client ID** (type: Web application).
-
-**Authorized JavaScript origins**
-
-```
-https://<your-vercel-domain>
-https://<your-preview-domain>.vercel.app   ← for previews (optional)
-http://localhost:8080                       ← for local dev
-```
-
-**Authorized redirect URIs** — these must be the Supabase callback, **not**
-your app URL:
-
-```
-https://xjqbhktzhhivbpgnqwgm.supabase.co/auth/v1/callback
-```
-
-Copy the **Client ID** and **Client Secret**.
-
-### 2b. Supabase (via Lovable Cloud → Users → Auth Settings → Google)
-
-1. Toggle **Use your own credentials** ON.
-2. Paste **Client ID** and **Client Secret**.
-3. Save.
-
-### 2c. Supabase → Authentication → URL Configuration
-
-- **Site URL**: `https://<your-vercel-domain>`
-- **Additional Redirect URLs** (one per line):
-  ```
-  https://<your-vercel-domain>
-  https://<your-vercel-domain>/dashboard
-  https://<your-vercel-domain>/auth/callback
-  https://*.vercel.app                       ← for preview deploys
-  http://localhost:8080
-  http://localhost:8080/dashboard
-  ```
-
-Without these, Supabase rejects the OAuth callback with
-`redirect_uri not allowed`.
+After adding or modifying variables on Vercel, **redeploy** so SSR bundles and build-time `VITE_*` values update cleanly.
 
 ---
 
-## 3. Asset loading
+## 3. Standalone Google OAuth (Required on Vercel & Localhost)
 
-Logos and static images are now bundled into `public/brand/` and served
-directly by Vercel (`/brand/logo.png`). No CDN configuration required.
+Direct Supabase OAuth (`supabase.auth.signInWithOAuth({ provider: "google" })`) is active in `src/routes/auth.tsx` and does not require Lovable's managed auth bridge.
 
-If a logo ever fails to load, `<BrandLogo />` automatically swaps to the
-local SVG fallback at `/brand/logo-fallback.svg`.
+### 3a. Google Cloud Console → APIs & Services → Credentials
+Create an **OAuth 2.0 Client ID** (Web application):
+- **Authorized JavaScript origins**:
+  - `https://<your-vercel-domain>`
+  - `http://localhost:8080`
+  - `http://localhost:8081`
+- **Authorized redirect URIs**:
+  - `https://xjqbhktzhhivbpgnqwgm.supabase.co/auth/v1/callback`
+
+### 3b. Supabase Dashboard → Authentication
+1. **Sign In / Providers → Google**: enable Google and paste Client ID & Client Secret directly in your Supabase Dashboard.
+2. **URL Configuration → Site URL**: `https://<your-vercel-domain>` (or `http://localhost:8080` / `http://localhost:8081` during local OAuth testing).
+3. **Additional Redirect URLs**:
+   ```
+   https://<your-vercel-domain>
+   https://<your-vercel-domain>/dashboard
+   https://<your-vercel-domain>/auth/callback
+   https://*.vercel.app
+   http://localhost:8080
+   http://localhost:8080/dashboard
+   http://localhost:8081
+   http://localhost:8081/dashboard
+   ```
 
 ---
 
-## 4. Verify after deploy
+## 4. Remaining Lovable Scaffold Dependencies & Migration Plan
 
-Open the deployed site and check DevTools:
-
-- **Network** → `logo.png` returns **200**.
-- **Console** → click "Continue with Google": expect a log like
-  `[auth] google oauth start { provider: "google", redirectTo: "..." }`
-  followed by either a redirect or an error object.
-- **Application → Local Storage** → after sign-in, a `sb-...-auth-token`
-  entry appears.
-
-If Google sign-in returns "provider is not enabled", step 2b was skipped.
-If it returns "redirect_uri not allowed", step 2c was skipped.
+The app runs independently on localhost & Vercel today; these lightweight build/legacy items remain isolated for clean removal in a future dedicated infrastructure cleanup if desired:
+1. `@lovable.dev/vite-tanstack-config` in `vite.config.ts` — bundles standard `@tanstack/react-start/plugin/vite`, `nitro/vite`, Tailwind, and `tsconfigPaths`; can be replaced directly with those standard plugins when migrating off the Lovable Vite wrapper (set Nitro `preset: "vercel"` when targeting Vercel Serverless/Edge directly if auto-detection isn't used).
+2. `src/integrations/lovable/index.ts` & `@lovable.dev/cloud-auth-js` — only referenced by commented/unused `handleLovable` helper in `src/routes/auth.tsx`; direct Google + Email Supabase auth works natively without it.
+3. `src/lib/lovable-error-reporting.ts` — safe client no-op unless `window.__lovableEvents` is injected by Lovable preview hosting.
+4. Legacy fallback string `"lovable-gateway"` in job telemetry provider labels (routing itself uses `OPENROUTER_API_KEY` first).

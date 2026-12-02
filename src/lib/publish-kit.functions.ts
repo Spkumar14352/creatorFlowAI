@@ -2,8 +2,9 @@
 // The Publish Kit produces the full distribution package for a video/short
 // (SEO title/desc, per-platform captions, hashtags, pinned comment, thumbnail
 // concept + prompt). The Quality Reviewer scores the whole asset across 8
-// dimensions and flags weak sections. All AI calls go through Lovable AI
-// Gateway. No client-side keys.
+// dimensions and flags weak sections. AI calls route through `aiChatFetch`
+// (OpenRouter in standalone local/Vercel hosting, with optional Lovable fallback).
+// No client-side keys.
 
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -99,12 +100,72 @@ async function callGatewayJson<T>(
   return checked.data;
 }
 
+export const getPublishKitConfigStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const hasSupabaseUrl = Boolean(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL);
+    const hasServiceRoleKey = Boolean(
+      process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY,
+    );
+    const hasOpenRouter = Boolean(process.env.OPENROUTER_API_KEY);
+    const hasLovableKey = Boolean(process.env.LOVABLE_API_KEY);
+    const isProduction = process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
+    const mockAiEnabled = !isProduction && process.env.USE_MOCK_AI === "true";
+
+    return {
+      hasSupabaseUrl,
+      hasServiceRoleKey,
+      hasAiKey: hasOpenRouter || hasLovableKey,
+      aiProvider: hasOpenRouter ? "openrouter" : hasLovableKey ? "lovable" : mockAiEnabled ? "mock" : "unconfigured",
+      mockAiEnabled,
+      ready: hasSupabaseUrl && hasServiceRoleKey && (hasOpenRouter || hasLovableKey || mockAiEnabled),
+    };
+  });
+
+export function buildMockPublishKit(data: z.infer<typeof PublishKitInput>): PublishKit {
+  const bucket = classifyTopic(data.topic);
+  const hook = pickHook(bucket);
+  const ctaType: CtaType = data.cta_goal ?? pickCta(bucket);
+  const cleanTitle = (data.title || data.topic).slice(0, 48).trim() || "CreatorFlowAI Video";
+  const ctaLine = `${CTA_LIBRARY[ctaType].label}: tell us what part helped most below.`;
+
+  return {
+    version: 1,
+    format: data.format,
+    primary_platform: data.primary_platform,
+    seo_title: `${cleanTitle} [Mock Preview]`.slice(0, 60),
+    seo_description: `Mock local Publish Kit preview for ${data.topic.slice(0, 80)}. Configure OPENROUTER_API_KEY for live AI output.`.slice(0, 160),
+    keywords: [data.topic.split(/\s+/)[0]?.toLowerCase() || "creator", "workflow", "video", "mock"],
+    cta_type: ctaType,
+    cta_line: ctaLine,
+    pinned_comment: `[MOCK] Which takeaway from "${cleanTitle}" are you trying first?`,
+    thumbnail: {
+      concept: `High-contrast studio frame highlighting ${cleanTitle}`,
+      prompt: `Studio editorial portrait for ${cleanTitle}, dramatic rim lighting, sharp focal subject, clean upper typography safe zone.`,
+    },
+    platforms: {
+      instagram: { caption: `[MOCK] ${cleanTitle}\n\n${ctaLine}`, hashtags: ["#creatorflowai", "#videomarketing"] },
+      tiktok: { caption: `[MOCK] ${cleanTitle} — full workflow`, hashtags: ["#creator", "#aitools"] },
+      youtube_shorts: { caption: `[MOCK] ${cleanTitle}`, hashtags: ["#shorts", "#creator"] },
+      facebook: { caption: `[MOCK] ${cleanTitle}\n${ctaLine}`, hashtags: ["#contentcreation"] },
+    },
+    hook_archetype: hook,
+    generated_at: new Date().toISOString(),
+  };
+}
+
 export const generatePublishKit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth, chargeMiddleware("publish_kit")])
   .inputValidator((v: unknown) => PublishKitInput.parse(v))
   .handler(async ({ data }): Promise<PublishKit> => {
     const key = aiKey();
-    if (!key) throw new Error(AI_NOT_CONFIGURED);
+    const isProduction = process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
+    if (!key) {
+      if (!isProduction && process.env.USE_MOCK_AI === "true") {
+        return buildMockPublishKit(data);
+      }
+      throw new Error(AI_NOT_CONFIGURED);
+    }
 
     const bucket = classifyTopic(data.topic);
     const hook = pickHook(bucket);

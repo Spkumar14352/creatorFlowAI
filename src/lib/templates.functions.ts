@@ -49,11 +49,18 @@ export type TemplateVersion = {
 };
 
 
-/** Public read: everyone (including anon) can browse the catalog. */
-export const listTemplatesFn = createServerFn({ method: "GET" }).handler(async () => {
+async function createPublicTemplateClient() {
   const { createClient } = await import("@supabase/supabase-js");
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
-  const client = createClient(process.env.SUPABASE_URL!, key, {
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) {
+    const { createMissingSupabaseEnvError } = await import("@/integrations/supabase/env-error");
+    throw createMissingSupabaseEnvError(
+      [...(!url ? ["SUPABASE_URL"] : []), ...(!key ? ["SUPABASE_PUBLISHABLE_KEY"] : [])],
+      "server",
+    );
+  }
+  return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
       fetch: (input, init) => {
@@ -64,6 +71,11 @@ export const listTemplatesFn = createServerFn({ method: "GET" }).handler(async (
       },
     },
   });
+}
+
+/** Public read: everyone (including anon) can browse the catalog. */
+export const listTemplatesFn = createServerFn({ method: "GET" }).handler(async () => {
+  const client = await createPublicTemplateClient();
   const { data, error } = await client
     .from("templates")
     .select("*")
@@ -78,19 +90,7 @@ export const listTemplatesFn = createServerFn({ method: "GET" }).handler(async (
 export const getTemplateBySlugFn = createServerFn({ method: "GET" })
   .inputValidator((input: { slug: string }) => input)
   .handler(async ({ data }) => {
-    const { createClient } = await import("@supabase/supabase-js");
-    const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
-    const client = createClient(process.env.SUPABASE_URL!, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: {
-        fetch: (input, init) => {
-          const h = new Headers(init?.headers);
-          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-          h.set("apikey", key);
-          return fetch(input, { ...init, headers: h });
-        },
-      },
-    });
+    const client = await createPublicTemplateClient();
     const { data: row, error } = await client
       .from("templates")
       .select("*")
