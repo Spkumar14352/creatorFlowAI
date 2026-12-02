@@ -23,4 +23,4 @@ One rawVisualMasterAssetId (e.g., visuals-only timeline / images)
 ```
 `attachVisualMasterBranch` enforces reuse of `rawVisualMasterAssetId` and explicitly calculates audio/visual duration alignment (`matched`, `extend_hold`, `trim_audio`) without re-generating visuals.
 
-*Truthfulness note:* Phase 03 establishes and tests the DAG, lineage contracts, and a single-clip local FFmpeg PoC; full multi-language end-to-end auto-dubbing renders remain planned for Phases 05–06.
+*Phase 07 Expansion (`flow-automation-v2.ts` + `content-factory.ts`):* Implements **Prebuilt Workflows A–J** (Idea-to-Production, Script-to-Schedule, 10-Vault-Resources-to-10-Episode Series, Content Factory Multi-Output, EN/TE/HI Localization Branch, Short-Form Speed, Documentary Citations, Thumbnail A/B Prep, Comment Keyword Delivery `TOOLS`, and Series Publishing Checklist) plus DAG cycle detection and hard budget ceiling enforcement.

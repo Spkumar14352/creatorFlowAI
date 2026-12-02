@@ -1,10 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Sparkles, Lock, Star, Search as SearchIcon, Wand2 } from "lucide-react";
+import { Sparkles, Lock, Star, Search as SearchIcon, Wand2, Copy } from "lucide-react";
 import { listTemplatesFn, planTier, canAccessTemplate, categoryToContentType, type TemplateRecord } from "@/lib/templates.functions";
 import { useAccess } from "@/lib/access";
 import { TemplatePreview } from "@/components/template-preview";
+import {
+  BUILTIN_STUDIO_TEMPLATES,
+  applyTemplateWithBrandKit,
+  readPhase07Workspace,
+} from "@/lib/production";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/templates")({
   head: () => ({
@@ -59,19 +65,69 @@ function TemplatesPage() {
     return list;
   }, [templates, category, q]);
 
+  const ws = useMemo(() => readPhase07Workspace(), []);
+  const defaultBrandKit = ws.brandKits.find((b) => b.isDefault) ?? ws.brandKits[0] ?? null;
+  const [clonedPreview, setClonedPreview] = useState<string | null>(null);
+
   return (
     <div className="space-y-8">
-      <header className="space-y-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-xs">
-          <Sparkles className="w-3 h-3 text-[color:var(--brand-orange)]" /> Premium Templates
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-xs">
+            <Sparkles className="w-3 h-3 text-[color:var(--brand-orange)]" /> Templates & Brand Kits
+          </div>
+          <h1 className="text-3xl md:text-4xl font-bold">
+            Start faster with <span className="gradient-text">battle-tested blueprints</span>
+          </h1>
+          <p className="text-muted-foreground">
+            Clone any template into an isolated brief with your Brand Kit colors & voice — 0 credits spent until you run generation.
+          </p>
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold">
-          Start faster with <span className="gradient-text">battle-tested templates</span>
-        </h1>
-        <p className="text-muted-foreground">
-          One click pre-fills the brief — topic, style, tone and scene plan — so you skip straight to generating.
-        </p>
+        <Link to="/brand-kit" className="rounded-xl border border-border px-4 py-2 text-xs font-medium hover:bg-accent transition">
+          Manage Brand Kits ({ws.brandKits.length})
+        </Link>
       </header>
+
+      {/* Studio Blueprints with Non-Mutating Brand Clone */}
+      <section className="glass rounded-2xl p-5 border border-border space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold text-sm">Studio & Series Blueprints (Zero-Cost Non-Mutating Clone)</h2>
+          <span className="text-xs text-muted-foreground">Active Brand Kit: <strong className="text-foreground">{defaultBrandKit?.name ?? "None"}</strong></span>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {BUILTIN_STUDIO_TEMPLATES.map((tpl) => (
+            <div key={tpl.templateId} className="rounded-xl border border-border bg-card/50 p-3.5 space-y-2">
+              <div className="flex items-center justify-between text-[10px] uppercase text-muted-foreground">
+                <span>{tpl.category.replace("_", " ")} • {tpl.aspectRatio}</span>
+                <span>{tpl.sceneCount} scenes</span>
+              </div>
+              <div className="font-semibold text-sm">{tpl.name}</div>
+              <p className="text-xs text-muted-foreground line-clamp-2">{tpl.structureNotes}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  const res = applyTemplateWithBrandKit({
+                    template: tpl,
+                    projectTitle: `${tpl.name} Draft`,
+                    targetLanguage: tpl.defaultLanguage,
+                    brandKit: defaultBrandKit,
+                  });
+                  setClonedPreview(`${res.clonedDraft.name} (${res.clonedDraft.language.toUpperCase()}): ${res.clonedDraft.promptWithBrandVoice}`);
+                  toast.success("Template cloned with Brand Kit defaults (0 credits)");
+                }}
+                className="w-full rounded-lg border border-border py-1.5 text-xs font-medium hover:bg-accent inline-flex items-center justify-center gap-1.5"
+              >
+                <Copy className="w-3.5 h-3.5" /> Clone With Brand Kit (₹0)
+              </button>
+            </div>
+          ))}
+        </div>
+        {clonedPreview && (
+          <div className="rounded-xl bg-primary/10 border border-primary/30 p-3 text-xs text-foreground">
+            <strong>Isolated Clone Ready:</strong> {clonedPreview}
+          </div>
+        )}
+      </section>
 
       {/* Controls */}
       <div className="flex flex-col md:flex-row gap-3 md:items-center">

@@ -7,5 +7,7 @@
 | **02** | Core Creator Workspace: Screens 02 (`/create`), 03 (`/projects`), 04 (`/assistant`) | **Complete** | Commit `4d6b0dd` |
 | **03** | Production Foundation, Model Catalog, 15-Engine Registry, Engine Router, Cost/Ledger, Queue, DAG & FFmpeg PoC | **Complete** | Commit `2dd0902` |
 | **04** | AI Content Production Studios: Screens 05, 06, 07, 08, 10, 11 + 3-Scene FFmpeg PoC | **Complete** | Commit `0f1df66` |
-| **05** | Professional Editing & Reusable Visual Master: **Screens 09 (`/timeline`, `/studio/$rawId`), 12 (`/thumbnails`), 13 (`/carousels`), 14 (`/audio-studio`), 15 (`/subtitles`)** + Verified Real Media Artifacts A–F | **Complete Within Scope** | **Current milestone — Stop for owner review** |
-| **06–10** | Native AI Models (GPU), Content Management, Queue/Publishing, Commercial/Admin & Full Release E2E | Planned | Sequenced reviews |
+| **05** | Professional Editing & Reusable Visual Master: Screens 09, 12, 13, 14, 15 + Media Artifacts A–F | **Complete** | Commit `8fc7302` |
+| **06** | Native AI Engines, Self-Hosted Adapters & Worker Architecture (`INR 0` spend; local LLM/STT/GPU host limits documented) | **Partially Completed** | Commit `4e3767c` |
+| **07** | **Content Management, Virtual Vault, Series & Automation Studio, Workflows A–J, Screen 23 AI Agent Control Center & Approvals** | **Complete Within Scope** | **Current milestone — Stop for owner review** |
+| **08–10** | Generation Queue/Export Center, Publishing Channels, Commercial Billing & Final Production QA | Planned | Pending Owner Approval |

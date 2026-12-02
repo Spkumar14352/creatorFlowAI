@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard,
   Plus,
@@ -69,6 +69,11 @@ import { ConfirmDialogHost } from "@/components/confirm-dialog";
 import { BrandLogo } from "@/components/brand-logo";
 import { getSupportChat } from "@/lib/support-chat.functions";
 import { isHiddenPath, CONNECTIONS_PATH } from "@/lib/hidden-features";
+import {
+  readEcosystemNotifications,
+  markEcosystemNotificationRead,
+  NOTIFICATIONS_UPDATED_EVENT,
+} from "@/lib/production/notifications-store";
 import { useSocialPublishingAvailable } from "@/lib/use-social-publishing";
 import { PromptDialogHost } from "@/components/prompt-dialog";
 import { CelebrateHost } from "@/components/celebrate";
@@ -153,7 +158,7 @@ const SECTIONS: readonly NavSection[] = [
       { to: "/library", label: "Media Library", icon: Library },
       { to: "/templates", label: "Templates", icon: Sparkles },
       { to: "/brand-kit", label: "Brand Kits", icon: Palette },
-      { to: "/series", label: "Content Series", icon: Repeat, soon: true },
+      { to: "/series", label: "Content Series", icon: Repeat },
     ],
   },
   {
@@ -846,28 +851,57 @@ function modKey(): string {
 }
 
 function NotificationsMenu() {
+  const navigate = useNavigate();
   const { data: access } = useAccess();
   const getChat = useServerFn(getSupportChat);
+  const [ecotick, setEcoTick] = useState(0);
   const { data: chat } = useQuery({
     queryKey: ["support-chat"],
     queryFn: () => getChat(),
     staleTime: 30_000,
     refetchInterval: 90_000,
   });
+
+  useEffect(() => {
+    const refresh = () => setEcoTick((t) => t + 1);
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, refresh);
+    return () => window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, refresh);
+  }, []);
+  const ecoItems = useMemo(() => {
+    void ecotick;
+    return readEcosystemNotifications().filter((n) => !n.isRead);
+  }, [ecotick]);
+
   const unread = (chat?.messages ?? []).filter((m) => !m.seen_by_user && m.role !== "user");
-  const items: Array<{ id: string; title: string; body: string; action: () => void }> = unread
-    .slice(-5)
-    .reverse()
-    .map((m) => ({
-      id: m.id,
-      title: m.role === "admin" ? "Reply from the CreatorFlow team" : "Support reply",
-      body: m.text.length > 120 ? `${m.text.slice(0, 120)}…` : m.text,
-      action: () => window.dispatchEvent(new CustomEvent("cf:open-support-chat")),
-    }));
+  const items: Array<{ id: string; title: string; body: string; action: () => void }> = [
+    ...ecoItems.slice(0, 4).map((n) => ({
+      id: n.id,
+      title: n.title,
+      body: n.body,
+      action: () => {
+        markEcosystemNotificationRead(n.id);
+        setEcoTick((t) => t + 1);
+        void navigate({ to: n.actionPath as never });
+      },
+    })),
+    ...unread
+      .slice(-4)
+      .reverse()
+      .map((m) => ({
+        id: m.id,
+        title: m.role === "admin" ? "Reply from the CreatorFlow team" : "Support reply",
+        body: m.text.length > 120 ? `${m.text.slice(0, 120)}…` : m.text,
+        action: () => window.dispatchEvent(new CustomEvent("cf:open-support-chat")),
+      })),
+  ];
   const lowCredits =
     access && !access.unlimited && access.monthlyRemaining + access.balance + access.lifetimeCredits < 10;
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      onOpenChange={(isOpen) => {
+        if (isOpen) setEcoTick((t) => t + 1);
+      }}
+    >
       <DropdownMenuTrigger asChild>
         <button
           type="button"
@@ -881,7 +915,21 @@ function NotificationsMenu() {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
-        <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+        <div className="flex items-center justify-between px-2 py-1">
+          <DropdownMenuLabel className="p-0">Notifications</DropdownMenuLabel>
+          {ecoItems.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                markEcosystemNotificationRead();
+                setEcoTick((t) => t + 1);
+              }}
+              className="text-[11px] text-primary hover:underline"
+            >
+              Mark all read
+            </button>
+          )}
+        </div>
         <DropdownMenuSeparator />
         {lowCredits && (
           <DropdownMenuItem asChild>

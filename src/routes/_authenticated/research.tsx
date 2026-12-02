@@ -13,8 +13,14 @@ import { CreatorFlowSelect } from "@/components/ui/creator-flow-select";
 import { setResearchPrefill, type ResearchModuleId, type ResearchPrefill } from "@/lib/research-prefill";
 import { saveDraft } from "@/lib/plan-store";
 import { PreviewHandoffDialog } from "@/components/preview-handoff-dialog";
-import { Search, Loader2, Trash2, Copy, RefreshCw, Sparkles, Image as ImageIcon, Video, Layers, Linkedin, Type, CalendarPlus, Target, Eye } from "lucide-react";
+import { Search, Loader2, Trash2, Copy, RefreshCw, Sparkles, Image as ImageIcon, Video, Layers, Linkedin, Type, CalendarPlus, Target, Eye, BookmarkPlus, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
+import {
+  buildResearchSeoWorkspace,
+  createVaultStore,
+  readPhase07Workspace,
+  savePhase07Workspace,
+} from "@/lib/production";
 
 export const Route = createFileRoute("/_authenticated/research")({ component: ResearchPage });
 
@@ -87,19 +93,201 @@ function ResearchPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const [studioTab, setStudioTab] = useState<"seo_vault" | "viral_ai">("seo_vault");
+  const [seoTopic, setSeoTopic] = useState("AI Tools for Content Creators in Telugu");
+  const [seoLang, setSeoLang] = useState<"en" | "te" | "hi">("te");
+  const [seoNote, setSeoNote] = useState("Focus on free open-weight local engines (Ollama, faster-whisper, FFmpeg) with practical creator examples.");
+
+  const seoWorkspace = useMemo(
+    () =>
+      buildResearchSeoWorkspace({
+        topic: seoTopic.trim() || "AI Tools for Creators",
+        language: seoLang,
+        platform: inputs.platform ?? "youtube",
+        region: inputs.country ?? "India",
+        sources: seoNote.trim()
+          ? [{ id: "src_user_1", title: "Creator Brief Notes", kind: "user_note", retrievedAt: new Date().toISOString(), content: seoNote }]
+          : [],
+      }),
+    [seoTopic, seoLang, inputs.platform, inputs.country, seoNote],
+  );
+
+  function saveResearchToVault() {
+    try {
+      const ws = readPhase07Workspace();
+      const store = createVaultStore(ws.vaultResources, ws.vaultCollections);
+      const saved = store.addResource({
+        userId: "local-owner",
+        collectionId: ws.vaultCollections[0]?.collectionId ?? null,
+        type: "research_brief",
+        title: `Research Brief: ${seoWorkspace.topic}`,
+        summary: seoWorkspace.titleIdeas[0],
+        notes: `${seoNote}\n\nKeywords (AI suggestions): ${seoWorkspace.keywords.map((k) => k.keyword).join(", ")}`,
+        language: seoLang,
+        tags: ["research", "seo", seoLang],
+      });
+      if (!saved.created) {
+        toast.info("This research brief is already saved in Virtual Vault.");
+        return;
+      }
+      savePhase07Workspace({ ...ws, vaultResources: [saved.resource, ...ws.vaultResources] });
+      toast.success("Saved Research & SEO brief to Virtual Vault");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to save research to Vault");
+    }
+  }
+
   const isLegacy = useMemo(() => !!selected && !selected.viralAnalysis, [selected]);
   const hasSelected = !!selected;
 
   return (
     <div className="max-w-6xl space-y-6">
-      <header>
-        <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-2">
-          <Search className="w-7 h-7 text-primary" /> Viral Research Engine
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Should you make this? Get a scored recommendation, angle, titles, hooks and one-click prefill into any creation module.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-2">
+            <Search className="w-7 h-7 text-primary" /> Content Research & SEO Studio
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Organize research with clear provenance, build honest SEO packages without invented volume metrics, and save briefs to Virtual Vault.
+          </p>
+        </div>
+        <div className="inline-flex rounded-xl border border-border p-1 bg-card/60 text-xs">
+          <button
+            type="button"
+            onClick={() => setStudioTab("seo_vault")}
+            className={`px-3 py-1.5 rounded-lg font-medium transition ${studioTab === "seo_vault" ? "gradient-primary text-white" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            SEO & Vault Studio (₹0)
+          </button>
+          <button
+            type="button"
+            onClick={() => setStudioTab("viral_ai")}
+            className={`px-3 py-1.5 rounded-lg font-medium transition ${studioTab === "viral_ai" ? "gradient-primary text-white" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            Viral AI Engine
+          </button>
+        </div>
       </header>
+
+      {studioTab === "seo_vault" && (
+        <div className="space-y-6">
+          <div className="glass rounded-2xl p-5 border border-border space-y-4">
+            <div className="grid md:grid-cols-3 gap-3">
+              <div className="md:col-span-2">
+                <Label>Topic / Target Seed</Label>
+                <input
+                  value={seoTopic}
+                  onChange={(e) => setSeoTopic(e.target.value)}
+                  className="input-base w-full"
+                  placeholder="Enter research topic..."
+                />
+              </div>
+              <div>
+                <Label>Language</Label>
+                <select
+                  value={seoLang}
+                  onChange={(e) => setSeoLang(e.target.value as "en" | "te" | "hi")}
+                  className="input-base w-full"
+                >
+                  <option value="te">Telugu (తెలుగు)</option>
+                  <option value="en">English</option>
+                  <option value="hi">Hindi (हिन्दी)</option>
+                </select>
+              </div>
+              <div className="md:col-span-3">
+                <Label>Source Notes / Context</Label>
+                <textarea
+                  value={seoNote}
+                  onChange={(e) => setSeoNote(e.target.value)}
+                  className="input-base w-full min-h-[72px]"
+                  placeholder="Paste verified notes, URLs, or documentation highlights..."
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-[11px] text-amber-300/90 inline-flex items-center gap-1.5">
+                <ShieldAlert className="w-3.5 h-3.5" />
+                {seoWorkspace.brief.limitationsNotice}
+              </span>
+              <button
+                type="button"
+                onClick={saveResearchToVault}
+                className="rounded-xl gradient-primary text-white px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <BookmarkPlus className="w-3.5 h-3.5" /> Save to Virtual Vault
+              </button>
+            </div>
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-5">
+            <div className="lg:col-span-2 glass rounded-2xl p-5 border border-border space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-semibold text-base">Keyword Candidates (Honest Metric Status)</h2>
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300">
+                  Live volume: unavailable without keyword API
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-border text-left text-muted-foreground">
+                      <th className="py-2 pr-3">Keyword Suggestion</th>
+                      <th className="py-2 pr-3">Intent</th>
+                      <th className="py-2 pr-3">Monthly Volume</th>
+                      <th className="py-2">Competition</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {seoWorkspace.keywords.map((kw) => (
+                      <tr key={kw.keyword}>
+                        <td className="py-2.5 pr-3 font-medium">{kw.keyword}</td>
+                        <td className="py-2.5 pr-3 text-muted-foreground">{kw.intent}</td>
+                        <td className="py-2.5 pr-3 text-amber-300">Unavailable (AI suggestion)</td>
+                        <td className="py-2.5 text-muted-foreground">{kw.competitionLevel}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="pt-2 space-y-2">
+                <h3 className="font-semibold text-sm">Title Ideas ({seoLang.toUpperCase()})</h3>
+                <ul className="space-y-1.5 text-xs">
+                  {seoWorkspace.titleIdeas.map((t) => (
+                    <li key={t} className="rounded-lg border border-border/70 bg-card/40 px-3 py-2">{t}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <aside className="glass rounded-2xl p-5 border border-border space-y-4">
+              <div>
+                <div className="flex items-center justify-between">
+                  <h3 className="font-semibold text-sm">Structural SEO Check</h3>
+                  <span className="text-lg font-bold text-primary">
+                    {seoWorkspace.structuralSeoScore.score}/{seoWorkspace.structuralSeoScore.maxScore}
+                  </span>
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-1">{seoWorkspace.structuralSeoScore.disclaimer}</p>
+              </div>
+              <ul className="space-y-2 text-xs">
+                {seoWorkspace.structuralSeoScore.checklist.map((item) => (
+                  <li key={item.label} className="flex items-start gap-2">
+                    <span className={`mt-0.5 w-2 h-2 rounded-full shrink-0 ${item.passed ? "bg-emerald-400" : "bg-amber-400"}`} />
+                    <div>
+                      <div className="font-medium">{item.label}</div>
+                      <div className="text-[11px] text-muted-foreground">{item.detail}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          </div>
+        </div>
+      )}
+
+      {studioTab === "viral_ai" && (
+        <div className="space-y-6">
 
       {/* Inputs */}
       <div className="glass rounded-2xl p-6 border border-border space-y-4">
@@ -219,6 +407,8 @@ function ResearchPage() {
         })}
         {!reports?.length && <div className="text-sm text-muted-foreground text-center py-8">No research reports yet.</div>}
       </section>
+        </div>
+      )}
     </div>
   );
 }

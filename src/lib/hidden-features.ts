@@ -6,9 +6,8 @@
  * To bring a page back: remove its path from this list.
  *
  *   /marketplace  — no items to sell yet
- *   /agents       — thin wrapper over the same text AI as AI Strategy
  */
-export const HIDDEN_PATHS: readonly string[] = ["/marketplace", "/agents"];
+export const HIDDEN_PATHS: readonly string[] = ["/marketplace"];
 
 /**
  * Connected Accounts (/connections) shows in the sidebar only once an admin
