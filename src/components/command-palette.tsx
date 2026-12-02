@@ -26,8 +26,9 @@ type Intent = {
 
 const NAV: Intent[] = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard", keywords: "home overview" },
-  { label: "Projects", icon: FolderKanban, to: "/videos", keywords: "all projects list" },
-  { label: "AI Studio", icon: Bot, to: "/create", keywords: "create new project studio" },
+  { label: "Projects", icon: FolderKanban, to: "/projects", keywords: "all projects list workspace" },
+  { label: "AI Assistant", icon: Sparkles, to: "/assistant", keywords: "chat copilot plan flowwriter" },
+  { label: "Create Project", icon: Bot, to: "/create", keywords: "create new project studio" },
   { label: "Research", icon: Search, to: "/research", keywords: "viral trends research" },
   { label: "AI Strategy", icon: Target, to: "/strategy", keywords: "strategy plan" },
   { label: "Planner", icon: CalendarIcon, to: "/calendar", keywords: "calendar schedule planner" },
@@ -108,7 +109,7 @@ export function CommandPalette() {
         <CommandGroup heading="Create">
           {CREATE.filter((c) => !isHiddenPath(c.to)).map((c) => (
             <CommandItem key={c.label} value={`create ${c.label} ${c.keywords ?? ""}`} onSelect={() => go(c.to)}>
-              <c.icon className="mr-2 h-4 w-4 text-[color:var(--brand-orange)]" />
+              <c.icon className="mr-2 h-4 w-4 text-primary" />
               <span className="flex-1">{c.label}</span>
               {c.hint && <span className="text-xs text-muted-foreground ml-2">{c.hint}</span>}
               {c.shortcut && <CommandShortcut>{c.shortcut}</CommandShortcut>}

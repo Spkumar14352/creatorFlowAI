@@ -88,7 +88,7 @@ export function CreateMenuHost() {
                 <span className="text-sm font-semibold">{i.label}</span>
                 <span className="text-xs text-muted-foreground leading-snug">{i.desc}</span>
                 {!lock.allowed && (
-                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground border border-border/60">
                     <Lock className="h-3 w-3" /> {TIER_LABEL[lock.required]}
                   </span>
                 )}

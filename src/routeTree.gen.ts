@@ -23,6 +23,7 @@ import { Route as AuthenticatedAdCreativesRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAgentsRouteImport } from './routes/_authenticated/agents'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
+import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedBrandKitRouteImport } from './routes/_authenticated/brand-kit'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
@@ -70,6 +71,7 @@ import { Route as AuthenticatedCreateCarouselRouteImport } from './routes/_authe
 import { Route as AuthenticatedLinkedinPostsIndexRouteImport } from './routes/_authenticated/linkedin-posts.index'
 import { Route as AuthenticatedLinkedinPostsIdRouteImport } from './routes/_authenticated/linkedin-posts.$id'
 import { Route as AuthenticatedLinkedinPostsNewRouteImport } from './routes/_authenticated/linkedin-posts.new'
+import { Route as AuthenticatedProjectsIndexRouteImport } from './routes/_authenticated/projects.index'
 import { Route as AuthenticatedProjectsIdRouteImport } from './routes/_authenticated/projects.$id'
 import { Route as AuthenticatedStudioRawIdRouteImport } from './routes/_authenticated/studio.$rawId'
 import { Route as AuthenticatedLinkedinPostsIdEditRouteImport } from './routes/_authenticated/linkedin-posts.$id.edit'
@@ -147,6 +149,11 @@ const AuthenticatedAgentsRoute = AuthenticatedAgentsRouteImport.update({
 const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBillingRoute = AuthenticatedBillingRouteImport.update({
@@ -404,6 +411,12 @@ const AuthenticatedLinkedinPostsNewRoute =
     path: '/new',
     getParentRoute: () => AuthenticatedLinkedinPostsRoute,
   } as any)
+const AuthenticatedProjectsIndexRoute =
+  AuthenticatedProjectsIndexRouteImport.update({
+    id: '/projects/',
+    path: '/projects/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProjectsIdRoute = AuthenticatedProjectsIdRouteImport.update({
   id: '/projects/$id',
   path: '/projects/$id',
@@ -466,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/agents': typeof AuthenticatedAgentsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
+  '/assistant': typeof AuthenticatedAssistantRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/brand-kit': typeof AuthenticatedBrandKitRoute
   '/calendar': typeof AuthenticatedCalendarRoute
@@ -515,6 +529,7 @@ export interface FileRoutesByFullPath {
   '/studio/$rawId': typeof AuthenticatedStudioRawIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/linkedin-posts/': typeof AuthenticatedLinkedinPostsIndexRoute
+  '/projects/': typeof AuthenticatedProjectsIndexRoute
   '/linkedin-posts/$id/edit': typeof AuthenticatedLinkedinPostsIdEditRoute
   '/api/public/hooks/agents-scheduler': typeof ApiPublicHooksAgentsSchedulerRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
@@ -535,6 +550,7 @@ export interface FileRoutesByTo {
   '/ad-creatives': typeof AuthenticatedAdCreativesRoute
   '/agents': typeof AuthenticatedAgentsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
+  '/assistant': typeof AuthenticatedAssistantRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/brand-kit': typeof AuthenticatedBrandKitRoute
   '/calendar': typeof AuthenticatedCalendarRoute
@@ -583,6 +599,7 @@ export interface FileRoutesByTo {
   '/studio/$rawId': typeof AuthenticatedStudioRawIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/linkedin-posts': typeof AuthenticatedLinkedinPostsIndexRoute
+  '/projects': typeof AuthenticatedProjectsIndexRoute
   '/linkedin-posts/$id/edit': typeof AuthenticatedLinkedinPostsIdEditRoute
   '/api/public/hooks/agents-scheduler': typeof ApiPublicHooksAgentsSchedulerRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
@@ -606,6 +623,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/agents': typeof AuthenticatedAgentsRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
+  '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/brand-kit': typeof AuthenticatedBrandKitRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
@@ -655,6 +673,7 @@ export interface FileRoutesById {
   '/_authenticated/studio/$rawId': typeof AuthenticatedStudioRawIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/linkedin-posts/': typeof AuthenticatedLinkedinPostsIndexRoute
+  '/_authenticated/projects/': typeof AuthenticatedProjectsIndexRoute
   '/_authenticated/linkedin-posts/$id/edit': typeof AuthenticatedLinkedinPostsIdEditRoute
   '/api/public/hooks/agents-scheduler': typeof ApiPublicHooksAgentsSchedulerRoute
   '/api/public/hooks/publish-scheduled': typeof ApiPublicHooksPublishScheduledRoute
@@ -678,6 +697,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/agents'
     | '/analytics'
+    | '/assistant'
     | '/billing'
     | '/brand-kit'
     | '/calendar'
@@ -727,6 +747,7 @@ export interface FileRouteTypes {
     | '/studio/$rawId'
     | '/admin/'
     | '/linkedin-posts/'
+    | '/projects/'
     | '/linkedin-posts/$id/edit'
     | '/api/public/hooks/agents-scheduler'
     | '/api/public/hooks/publish-scheduled'
@@ -747,6 +768,7 @@ export interface FileRouteTypes {
     | '/ad-creatives'
     | '/agents'
     | '/analytics'
+    | '/assistant'
     | '/billing'
     | '/brand-kit'
     | '/calendar'
@@ -795,6 +817,7 @@ export interface FileRouteTypes {
     | '/studio/$rawId'
     | '/admin'
     | '/linkedin-posts'
+    | '/projects'
     | '/linkedin-posts/$id/edit'
     | '/api/public/hooks/agents-scheduler'
     | '/api/public/hooks/publish-scheduled'
@@ -817,6 +840,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/agents'
     | '/_authenticated/analytics'
+    | '/_authenticated/assistant'
     | '/_authenticated/billing'
     | '/_authenticated/brand-kit'
     | '/_authenticated/calendar'
@@ -866,6 +890,7 @@ export interface FileRouteTypes {
     | '/_authenticated/studio/$rawId'
     | '/_authenticated/admin/'
     | '/_authenticated/linkedin-posts/'
+    | '/_authenticated/projects/'
     | '/_authenticated/linkedin-posts/$id/edit'
     | '/api/public/hooks/agents-scheduler'
     | '/api/public/hooks/publish-scheduled'
@@ -996,6 +1021,13 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/analytics'
       preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/assistant': {
+      id: '/_authenticated/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AuthenticatedAssistantRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/billing': {
@@ -1327,6 +1359,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLinkedinPostsNewRouteImport
       parentRoute: typeof AuthenticatedLinkedinPostsRoute
     }
+    '/_authenticated/projects/': {
+      id: '/_authenticated/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof AuthenticatedProjectsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/projects/$id': {
       id: '/_authenticated/projects/$id'
       path: '/projects/$id'
@@ -1458,6 +1497,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedAgentsRoute: typeof AuthenticatedAgentsRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
+  AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
   AuthenticatedBrandKitRoute: typeof AuthenticatedBrandKitRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
@@ -1486,6 +1526,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCreateCarouselRoute: typeof AuthenticatedCreateCarouselRoute
   AuthenticatedProjectsIdRoute: typeof AuthenticatedProjectsIdRoute
   AuthenticatedStudioRawIdRoute: typeof AuthenticatedStudioRawIdRoute
+  AuthenticatedProjectsIndexRoute: typeof AuthenticatedProjectsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1493,6 +1534,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedAgentsRoute: AuthenticatedAgentsRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
+  AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedBillingRoute: AuthenticatedBillingRoute,
   AuthenticatedBrandKitRoute: AuthenticatedBrandKitRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
@@ -1521,6 +1563,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCreateCarouselRoute: AuthenticatedCreateCarouselRoute,
   AuthenticatedProjectsIdRoute: AuthenticatedProjectsIdRoute,
   AuthenticatedStudioRawIdRoute: AuthenticatedStudioRawIdRoute,
+  AuthenticatedProjectsIndexRoute: AuthenticatedProjectsIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
