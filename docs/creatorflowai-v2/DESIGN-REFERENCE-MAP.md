@@ -12,4 +12,7 @@ Verified counts in `design-references/`: 25 numbered folders (`01`–`25`), 52 P
 | **18** | `18-Templates-and-Brand-Kits` | `Dark.png` | `Light.png` | Derive | **Phase 07** | Zero-cost non-mutating template cloning + EN/TE/HI Brand Voice defaults |
 | **19** | `19-Content-Series-and-Automation-Studio` | `Dark.png` (+ `Virtual-Vault-Dark.png` mislabeled Screen 20) | `Light.png` | Derive | **Phase 07** | Consolidated into `/series` with Virtual Vault, Content Factory, Workflows A–J, Comment Delivery & Approval Center |
 | **23** | `23-AI-Agent-Control-Center` | `Dark.png` | `Light.png` (+ `Expanded-Agent-Directory-Light.png`) | Derive | **Phase 07** | Unified 25-agent registry (`A01`–`A25`) + Campaign/Specialist tab behind `PlanGate` Pro tier |
-| 20–22, 24–25 | Queue, Approvals/Publishing, Analytics, Billing, Settings | Various | Various | Derive | Phases 08–09 | Planned |
+| **20** | `20-Generation-Queue-and-Export-Center` | `Dark.png` (+ `supplementary`) | Derive | Derive | **Phase 08** | Truthful progress (or Indeterminate), verified exports only, off-Vercel worker notes |
+| **21** | `21-Approval-Center-and-Publishing-Studio` | `Dark.png` (+ `supplementary`) | Derive | Derive | **Phase 08** | Enforces exact-version hash lock, QA checklist, disconnected/expired states & mock accounts |
+| **22** | `22-Analytics` | `Dark.png` | `Light-Supplementary.png` | Derive | **Phase 08** | Explicit Sample Data fixture banner + Unavailable states; zero misleading deltas |
+| 24–25 | Billing & Settings | Various | Various | Derive | Phase 09 | Planned |

@@ -39,3 +39,8 @@ export * from "./agent-control-center";
 export * from "./notifications-store";
 export * from "./phase07-workspace-store";
 export * from "./api-first-strategy";
+// Phase 08 Export Center, FlowPublish & Analytics
+export * from "./export-center";
+export * from "./flow-publish";
+export * from "./analytics-engine";
+export * from "./phase08-workspace-store";

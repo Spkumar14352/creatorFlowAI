@@ -26,3 +26,10 @@ Apply only in a local Supabase instance or staging project after owner review. R
 - Adds additive DAM & voice columns (`asset_library.folder_name`, `asset_library.content_hash`, `asset_library.deleted_at`, `brand_kits.voice_language_defaults`).
 - Creates RLS-enforced (`auth.uid() = user_id`) tables: `vault_collections`, `vault_resources`, `content_series`, `series_episodes`, `workflow_templates`, `comment_automation_rules`, `comment_delivery_logs`, and `user_notifications`.
 - Status: **Draft SQL only — not executed against production**.
+
+## Phase 08 Additive Migration (Draft Only)
+- File: `supabase/migrations/20261202000300_phase08_export_publish_analytics.sql`
+- Reuses existing tables (`scheduled_posts`, `final_video_exports`, `approval_records`, `platform_connections`, `analytics_events`, `usage_history`).
+- Adds `exact_approval_hash`, `timezone`, `scheduling_mode`, `idempotency_key` to `scheduled_posts`.
+- Creates RLS-enforced (`auth.uid() = user_id`) tables: `export_packages`, `publishing_jobs`, and `analytics_snapshots`.
+- Status: **Draft SQL only — never auto-applied to production**.

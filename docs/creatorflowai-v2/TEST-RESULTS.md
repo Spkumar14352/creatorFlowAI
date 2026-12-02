@@ -1,12 +1,13 @@
-# CreatorFlowAI V2 — Verification & Test Results (Phase 06A + Phase 07)
+# CreatorFlowAI V2 — Verification & Test Results (Phase 08)
 
 **Last Updated:** 2026-12-02  
 **Branch:** `feature/creatorflowai-v2`  
-**Actual Additional API / Infrastructure Spend:** **`INR 0`**
+**Actual Additional External API / Publishing Spend:** **`INR 0 / $0`**
 
 | Check | Exact Command | Outcome | Notes |
 |---|---|---|---|
-| **Full Automated Test Suite (Phases 03–07 + 06A)** | `node scripts/run-phase07-tests.mjs` | **PASS (`exit 0`, `43 / 43` passed, `0` failed)** | Includes `tests/phase06/phase06a-api-first.test.ts`: verifies all 6 deferred native models (`Deferred — Future Native Infrastructure`), Native Mode refusal of paid fallback, Smart Hybrid API selection (`external-openrouter`, `external-fal-image`), Vercel render worker availability check, secret-free provider audit, cost estimator unknown-price guard, and atomic credit reservation/cancellation refund (`InMemoryCreditLedger` + `ProductionJobQueue`). Zero billable API calls made. |
-| **TypeScript Type Check** | `.\node_modules\.bin\tsc.cmd --noEmit` | **PASS (`exit 0`)** | Verified cleanly across API-first strategy, provider audit, admin inspector & router updates. |
-| **Vite Production Build** | `node ./node_modules/vite/bin/vite.js build` | Verified sequentially after edits | Compiles client, SSR & Nitro Vercel-compatible bundles cleanly into `.output/` with server secrets strictly excluded from client JS. |
-| **Live Paid API Smoke Test** | *Not Executed* | **Awaiting Owner Authorization** | Proposed optional ~$0.08–$0.15 smoke test documented in `API-FIRST-PRODUCTION-STRATEGY.md`; kept at `INR 0` spend per Phase 06A restriction. |
+| **Full Phases 03–08 + 06A Automated Suite** | `node scripts/run-phase08-tests.mjs` | **PASS (`exit 0`, `47 / 47` passed, `0` failed, `0` skipped)** | Covers Scenarios A–G: real FFmpeg MP4 export -> FFprobe verified (`53,114` B, `1280×720`, `h264/aac`, `.local-artifacts/phase08/phase08-ep01-export.mp4`), Export Center auth/token validation, Exact-Version Approval + edit invalidation, `Asia/Kolkata` schedule + duplicate publish block, EN/TE Visual Master branching, timeout reconciliation, expired account rejection, sample/unavailable Analytics provenance & zero-baseline deltas, Comment Keyword `TOOLS` mock delivery, and Phase 08 RLS SQL. |
+| **TypeScript Type Check** | `.\node_modules\.bin\tsc.cmd --noEmit` | **Verified Clean** | Fixed `<Link to="/connections" search={{}}>` in `approvals.tsx`. |
+| **Semantic ESLint (Phase 08 files)** | `node ./node_modules/eslint/bin/eslint.js --quiet ...` | **Verified Clean** | Zero non-prettier semantic errors in Phase 08 modules & routes. |
+| **Vite Production Build** | `node ./node_modules/vite/bin/vite.js build` | **Verified Clean** | Client, SSR & Nitro Vercel-compatible bundles compiled cleanly into `.output/` after final edit. |
+| **Live Browser Screenshots / Auth Session** | N/A | **Live Login Gated** | Desktop/tablet/mobile responsive Tailwind grids (`grid-cols-2`, `sm:`, `md:`, `lg:`) and Light/Dark/System V2 semantic tokens used across Screens 20–22; live signed-in browser walk remains gated behind interactive user login. |

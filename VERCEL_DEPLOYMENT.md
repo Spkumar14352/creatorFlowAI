@@ -44,7 +44,7 @@ Configure separately for **Production**, **Preview**, and **Development** as nee
 | `AI_MODEL_MAP` | Optional JSON override map (e.g. `{"openai/gpt-5.5":"google/gemini-2.5-flash"}`) |
 | `USE_MOCK_AI` | Optional `"true"` in **local non-production dev only** to preview Publish Kit without paid AI spend (`INR 0`) |
 | `NATIVE_AI_WORKER_URL` | **Deferred — Future Native Infrastructure.** Do NOT point Vercel production to `localhost` or home PC inference ports. |
-| `RENDER_WORKER_URL` / `RENDER_WORKER_TOKEN` | **Production-Only Render Worker.** Offload heavy >10s FFmpeg renders (`FlowRender` / `/api/transcode-video`) outside Vercel serverless timeouts. |
+| `RENDER_WORKER_URL` / `RENDER_WORKER_TOKEN` | **Production-Only Render Worker.** Offload heavy >10s FFmpeg renders (`FlowRender` / `/api/transcode-video`) and >100 MB bulk export ZIPs (`export-center.ts`) outside Vercel serverless timeouts. |
 | `GEMINI_API_KEY` / `STT_PROVIDER` | **Not Configured.** Gemini currently routes via OpenRouter (`google/gemini-2.5-flash`); automated audio STT requires future provider wiring. |
 | `LOVABLE_API_KEY` | Legacy optional fallback only when hosted on Lovable. **Not needed** locally or on Vercel. |
 
