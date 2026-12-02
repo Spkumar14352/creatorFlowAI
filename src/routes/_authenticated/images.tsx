@@ -30,6 +30,7 @@ import { StockMediaPicker, type PickedStock } from "@/components/stock-media-pic
 import { MediaPicker } from "@/components/media-picker";
 import { fetchPickedBlob, type PickedMedia } from "@/lib/picked-media";
 import { photoToSlideBackground } from "@/lib/carousel-compose";
+import { ImageStudioV2 } from "@/components/studios/image-studio-v2";
 
 /** Matches ACTION_COSTS.image_hd on the server. */
 const HD_CREDITS = 8;
@@ -103,7 +104,7 @@ function ImagesPage() {
   const [showDebug, setShowDebug] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [viewerIdx, setViewerIdx] = useState<number | null>(null);
-  const [view, setView] = useState<"landing" | "input">(handoff ? "input" : "landing");
+  const [view, setView] = useState<"v2" | "landing" | "input">(handoff ? "input" : "v2");
   const qc = useQueryClient();
   const { data: access } = useAccess();
 
@@ -438,8 +439,35 @@ function ImagesPage() {
   const previewFullPrompt = prompt ? `${styleLabelPreview ? `${styleLabelPreview} style. ` : ""}${prompt}${negativePrompt.trim() ? ` Avoid: ${negativePrompt.trim()}.` : ""}` : "";
 
   return (
-    <div className="space-y-6 max-w-6xl">
+    <div className="space-y-6 max-w-7xl">
       <HandoffBanner prefill={handoff} onDismiss={() => setHandoff(null)} />
+      {view === "v2" && (
+        <ImageStudioV2
+          prompt={prompt}
+          setPrompt={setPrompt}
+          negativePrompt={negativePrompt}
+          setNegativePrompt={setNegativePrompt}
+          style={style}
+          setStyle={setStyle}
+          ratio={ratio}
+          setRatio={setRatio}
+          quality={quality}
+          setQuality={setQuality}
+          batch={batch}
+          setBatch={setBatch}
+          seed={seed}
+          setSeed={setSeed}
+          cfg={cfg}
+          setCfg={setCfg}
+          loading={loading}
+          onLiveGenerate={generate}
+          onOpenStockPicker={() => setStockGalleryOpen(true)}
+          existingResults={results}
+          onLiveAiEdit={(item, op) => editExisting(item, op)}
+          onOpenClassicView={() => setView("landing")}
+        />
+      )}
+      {view !== "v2" && (
       <div className="flex items-start justify-between gap-4">
         <div>
           {view === "input" ? (
@@ -455,12 +483,19 @@ function ImagesPage() {
           )}
         </div>
         {view === "landing" && (
-          <button onClick={startNewGeneration}
-            className="rounded-lg gradient-primary text-white px-4 py-2.5 text-sm font-semibold flex items-center gap-2 shrink-0">
-            <Plus className="w-4 h-4" /> New generation
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button onClick={() => setView("v2")}
+              className="rounded-lg border border-border bg-card px-3.5 py-2.5 text-sm font-semibold hover:bg-accent">
+              V2 Image Studio
+            </button>
+            <button onClick={startNewGeneration}
+              className="rounded-lg gradient-primary text-white px-4 py-2.5 text-sm font-semibold flex items-center gap-2">
+              <Plus className="w-4 h-4" /> New generation
+            </button>
+          </div>
         )}
       </div>
+      )}
 
       {view === "input" && (
         <>

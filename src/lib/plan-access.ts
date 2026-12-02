@@ -105,7 +105,7 @@ export const FEATURES: FeatureDef[] = [
   {
     id: "videos",
     label: "Projects / Video studio",
-    paths: ["/videos", "/projects", "/studio"],
+    paths: ["/videos", "/projects", "/studio", "/documentary", "/script-editor", "/storyboard"],
     defaultTier: "creator",
     group: "page",
   },

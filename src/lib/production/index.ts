@@ -12,3 +12,4 @@ export * from "./media-assets";
 export * from "./adapters";
 export * from "./job-queue";
 export * from "./workflow-orchestrator";
+export * from "./studio-models";
