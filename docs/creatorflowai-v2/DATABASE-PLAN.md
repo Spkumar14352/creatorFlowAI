@@ -19,3 +19,10 @@ Audited against `src/integrations/supabase/types.ts` and `supabase/migrations/`:
 
 ## 3. Approval & Rollback Policy
 Apply only in a local Supabase instance or staging project after owner review. Rollback SQL is embedded at the bottom of the migration file.
+
+## Phase 07 Additive Migration (Draft Only)
+- File: `supabase/migrations/20261202000200_phase07_vault_series_automation.sql`
+- Reuses existing tables (`asset_library`, `brand_kits`, `templates`, `research_reports`, `projects`, `generation_jobs`, `production_workflows`, `approval_records`).
+- Adds additive DAM & voice columns (`asset_library.folder_name`, `asset_library.content_hash`, `asset_library.deleted_at`, `brand_kits.voice_language_defaults`).
+- Creates RLS-enforced (`auth.uid() = user_id`) tables: `vault_collections`, `vault_resources`, `content_series`, `series_episodes`, `workflow_templates`, `comment_automation_rules`, `comment_delivery_logs`, and `user_notifications`.
+- Status: **Draft SQL only — not executed against production**.

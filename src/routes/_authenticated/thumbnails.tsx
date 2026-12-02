@@ -34,6 +34,7 @@ import { HandoffBanner } from "@/components/handoff-banner";
 import { useAutogen } from "@/lib/use-autogen";
 import { composeBrandMarks, composeTextOverlay, needsTextOverlay } from "@/lib/text-overlay";
 import { getDefaultBrandKitFn, type BrandKit } from "@/lib/brand-kit.functions";
+import { ThumbnailV2Workspace } from "@/components/studio/ThumbnailV2Workspace";
 import { useServerFn } from "@tanstack/react-start";
 import { promptDialog } from "@/components/prompt-dialog";
 
@@ -60,7 +61,7 @@ type GeneratedItem = {
   overlayText?: string;
 };
 
-type Mode = "create" | "reverse" | "library";
+type Mode = "create" | "canvas" | "reverse" | "library";
 type Step = 1 | 2 | 3;
 
 /** Cover-crop + upscale an AI image to the exact delivery size (e.g. YouTube 1280×720). */
@@ -457,6 +458,7 @@ function ThumbnailsPage() {
         <div className="inline-flex rounded-xl border border-border bg-card p-1" role="tablist" aria-label="Thumbnail tools">
           {([
             ["create", "✨ Create"],
+            ["canvas", "🎨 V2 Layer Canvas"],
             ["reverse", "🔍 Copy a style"],
             ["library", `🖼️ My thumbnails${library.length ? ` (${library.length})` : ""}`],
           ] as const).map(([id, label]) => (
@@ -471,6 +473,8 @@ function ThumbnailsPage() {
           <StepIndicator step={step} onStep={(s) => { if (s < step) setStep(s); }} />
         )}
       </div>
+
+      {mode === "canvas" && <ThumbnailV2Workspace />}
 
       {mode === "create" && step === 1 && (
         <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">

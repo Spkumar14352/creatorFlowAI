@@ -28,6 +28,7 @@ import { CreatorFlowSelect } from "@/components/ui/creator-flow-select";
 import { toast } from "sonner";
 import { MUSIC_LIBRARY } from "@/lib/video-blueprint";
 import { SUBTITLE_STYLE_PRESETS, getStylePreset } from "@/lib/subtitle-style-presets";
+import { TimelineEditorWorkspace } from "@/components/studio/TimelineEditorWorkspace";
 import {
   getRawVideoOutputFn, listNarrationVersionsFn, upsertNarrationVersionFn,
   listSubtitleVersionsFn, upsertSubtitleVersionFn,
@@ -84,6 +85,7 @@ function StudioPage() {
   const [selectedSubtitleId, setSelectedSubtitleId] = useState<string | null>(null);
   const [selectedMusicId, setSelectedMusicId] = useState<string | null>(null);
   const [musicVolume, setMusicVolume] = useState(0.35);
+  const [studioMode, setStudioMode] = useState<"quick" | "timeline">("timeline");
 
   useEffect(() => {
     if (!selectedNarrationId && narrations.data?.[0]) setSelectedNarrationId(narrations.data[0].id);
@@ -137,8 +139,31 @@ function StudioPage() {
               </div>
             </div>
           </div>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant={studioMode === "timeline" ? "default" : "outline"}
+              onClick={() => setStudioMode("timeline")}
+            >
+              Timeline Editor V2
+            </Button>
+            <Button
+              size="sm"
+              variant={studioMode === "quick" ? "default" : "outline"}
+              onClick={() => setStudioMode("quick")}
+            >
+              Cloud Quick Studio
+            </Button>
+          </div>
         </div>
 
+        {studioMode === "timeline" ? (
+          <TimelineEditorWorkspace
+            projectId={raw.data.project_id ?? raw.data.id}
+            initialTitle={`Raw Master v${raw.data.version}`}
+            rawMasterVideoUrl={raw.data.video_url}
+          />
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4">
           <PreviewPane
             raw={raw.data}
@@ -197,6 +222,7 @@ function StudioPage() {
             </Tabs>
           </Card>
         </div>
+        )}
       </div>
     </>
   );

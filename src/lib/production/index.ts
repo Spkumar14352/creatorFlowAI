@@ -1,6 +1,6 @@
 /**
- * Phase 03 Client-Safe Production Foundation Exports.
- * (Server-only FFmpeg/FFprobe workers remain isolated in `./flow-render.server`).
+ * Phase 03–07 Client-Safe Production Foundation Exports.
+ * (Server-only FFmpeg/FFprobe/Ollama/Native workers remain isolated in `./*.server`).
  */
 export * from "./contracts";
 export * from "./model-catalog";
@@ -13,3 +13,29 @@ export * from "./adapters";
 export * from "./job-queue";
 export * from "./workflow-orchestrator";
 export * from "./studio-models";
+export * from "./flow-editor";
+export * from "./flow-subtitle";
+export * from "./flow-graphics";
+export * from "./flow-audio-client";
+export * from "./model-manager";
+export * from "./flow-translate";
+export * from "./flow-research";
+export * from "./flow-voice";
+export * from "./flow-image";
+export * from "./flow-character";
+export * from "./flow-motion";
+export * from "./benchmark-cost";
+// Phase 07 Content Management, Virtual Vault & Automation
+export * from "./virtual-vault";
+export * from "./research-seo-engine";
+export * from "./media-library-manager";
+export * from "./templates-brand-manager";
+export * from "./human-approvals";
+export * from "./content-series-engine";
+export * from "./content-factory";
+export * from "./flow-automation-v2";
+export * from "./comment-automation";
+export * from "./agent-control-center";
+export * from "./notifications-store";
+export * from "./phase07-workspace-store";
+export * from "./api-first-strategy";

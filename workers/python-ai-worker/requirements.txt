@@ -1,0 +1,9 @@
+# Pinned isolated environment dependencies for future approved Python AI worker (§9).
+# Do NOT auto-install into global Python or when C:/ disk is full.
+# Approved commercial runtimes only:
+faster-whisper==1.1.1
+# Uncomment only on verified CUDA GPU workers:
+# torch==2.6.0
+# transformers==4.49.0
+# diffusers==0.32.2
+# soundfile==0.13.1

@@ -11,3 +11,5 @@
 - Rejects expiring `?token=` storage URLs and 0-byte or unsupported MIME candidates.
 - Blocks SSRF private/loopback/metadata hosts via `assertSafeExternalMediaUrl`.
 - Preserves referenced master & character assets via `canDeleteAsset` and `canDeleteStudioCharacter`.
+- **Phase 05 Rendering & Graphics:** `FlowRender` (`flow-render.server.ts`), `FlowAudio` (`flow-audio.server.ts`), and shared graphics (`flow-graphics.ts`) validate every generated MP4/WAV/MP3 via FFprobe & byte-header checks (`validateMediaAssetCandidate`) and preserve reusable visual masters across localized EN/TE/HI exports.
+- **Phase 07 Media Library DAM (`media-library-manager.ts` & `/library`):** Extends reference-protected deletion across series episodes, brand kits, and studio templates; adds content-hash duplicate detection, storage quota telemetry, grid/list views, and an Asset Details inspector drawer.

@@ -1,23 +1,15 @@
-# CreatorFlowAI V2 — Session Handoff
+# CreatorFlowAI V2 — Session Handoff (Phase 06A API-First Strategy)
 
 **Last Updated:** 2026-12-02  
 **Branch:** `feature/creatorflowai-v2` (from `main` `a6d8969`)  
-**Completed Milestone:** **Phase 04 — AI Content Production Studios (`Screens 05, 06, 07, 08, 10, 11`)** (Complete within approved scope; stopping for owner review)
+**Completed Milestone:** **Phase 06A — API-First Production Strategy & Native-Ready Architecture**
 
-## Phase 04 Files Created / Modified
-- **Shared Production & Studio Layer (`src/lib/production/`):**
-  - Created `studio-models.ts`, `studio-workspace-store.ts`, `local-image-ops.ts`, `flow-render-storyboard.server.ts`
-  - Updated `index.ts`, `src/lib/project-workspace.ts`
-- **Screens 05, 06, 07, 08, 10, 11 & Navigation:**
-  - Created `src/components/studios/ai-video-studio-v2.tsx`, updated `src/routes/_authenticated/videos.tsx` (Screen 05)
-  - Created `src/routes/_authenticated/documentary.tsx` (Screen 06)
-  - Created `src/routes/_authenticated/script-editor.tsx` (Screen 07)
-  - Created `src/routes/_authenticated/storyboard.tsx` (Screen 08)
-  - Created `src/components/studios/image-studio-v2.tsx`, updated `src/routes/_authenticated/images.tsx` (Screen 10)
-  - Created `src/routes/_authenticated/characters.tsx` (Screen 11)
-  - Updated `src/components/app-shell.tsx`, `src/components/command-palette.tsx`, `src/lib/plan-access.ts`, `src/routeTree.gen.ts`
-- **Tests & Runner:** `tests/phase04/studios.test.ts`, `tests/phase04/flow-render-3scene-poc.test.ts`, `scripts/run-phase04-tests.mjs`
-- **Docs (`docs/creatorflowai-v2/`):** Created `VIDEO-PRODUCTION-ARCHITECTURE.md`, `DOCUMENTARY-PRODUCTION-ARCHITECTURE.md`, `SCRIPT-AND-STORY-ARCHITECTURE.md`, `STORYBOARD-DATA-MODEL.md`, `CHARACTER-CONSISTENCY-ARCHITECTURE.md`, `MULTILINGUAL-PRODUCTION-PLAN.md`, `MEDIA-ASSET-ARCHITECTURE.md`; updated `IMPLEMENTATION-TRACKER.md`, `MODULE-INVENTORY.md`, `DESIGN-REFERENCE-MAP.md`, `DEVELOPMENT-ROADMAP.md`, `TEST-RESULTS.md`, `HANDOFF.md`.
+## Summary of Phase 06A Adjustments
+1. **Deferred Local Heavyweight Models (`model-manager.ts` + `engine-router.ts`):** Marked `qwen2.5:1.5b`, `qwen2.5:7b`, `faster-whisper:small`, `indic-parler-tts`, `flux.1-schnell`, and `wan2.2-ti2v-5b` explicitly as **`Deferred — Future Native Infrastructure`** while keeping their adapters and contracts cleanly intact.
+2. **Audited Real Environment & Providers (`api-provider-audit.server.ts`, `api-first-strategy.ts`):**
+   - **Configured in `.env.local`:** Standalone `Supabase` (incl. `SUPABASE_SERVICE_ROLE_KEY`), `OpenRouter` (`OPENROUTER_API_KEY`), `fal.ai` (`FAL_KEY`), and `Razorpay` (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`).
+   - **Not Configured / Optional:** `PIXABAY_API_KEY`, `YOUTUBE_API_KEY`, `GEMINI_API_KEY` (Gemini runs via OpenRouter), `STT_PROVIDER` (auto-transcription unavailable; deterministic SRT/VTT/ASS editing works locally), and production-only `RENDER_WORKER_URL` / `RENDER_WORKER_TOKEN`.
+3. **Admin Visibility & Docs:** Wired provider & availability indicators into `AdminNativeRuntimePanel.tsx`, updated `.env.example`, `VERCEL_DEPLOYMENT.md`, created `API-FIRST-PRODUCTION-STRATEGY.md`, and updated all 10 tracker/architecture docs.
 
-## Next Milestone (Requires Owner Approval)
-- **Phase 05 — Professional Editing & Media Production** (`Screens 09, 12, 13, 14, 15`: Timeline Editor, Thumbnail Studio, Carousel Studio, Voiceover & Audio Studio, Subtitle Studio), plus optional interactive authenticated browser pass on `http://localhost:8081/` once signed in.
+## Next Step (Pending Owner Review)
+- Approve Phase 06A strategy alignment (and optionally authorize the ~$0.08–$0.15 live API smoke test or provision `RENDER_WORKER_URL` before Vercel production launch) and authorize Phase 08.

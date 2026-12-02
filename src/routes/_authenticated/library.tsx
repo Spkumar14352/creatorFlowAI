@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useRef, useState } from "react";
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Library, Search, Upload, Trash2, Star, Copy, Image as ImageIcon,
-  Film, Music, Mic, User, Layers, FileText, Sparkles,
+  Film, Music, Mic, User, Layers, FileText, Sparkles, Grid, List, ShieldCheck, ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { StockMediaPicker } from "@/components/stock-media-picker";
@@ -41,6 +41,8 @@ function LibraryPage() {
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState<string>("");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [selectedAsset, setSelectedAsset] = useState<LibraryAsset | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["library", kind, search, tag, favoritesOnly],
@@ -103,6 +105,9 @@ function LibraryPage() {
 
   const allTags = data?.allTags ?? [];
   const items = data?.items ?? [];
+  const totalBytes = useMemo(() => items.reduce((sum, item) => sum + (item.size_bytes ?? 0), 0), [items]);
+  const quotaBytes = 50 * 1024 * 1024 * 1024;
+  const pctUsed = Math.min(100, Math.round((totalBytes / quotaBytes) * 1000) / 10);
 
   const kindOptions = useMemo(() => [
     { value: "all", label: "All kinds" },
@@ -111,9 +116,20 @@ function LibraryPage() {
 
   return (
     <div className="max-w-7xl space-y-6">
-      <header>
-        <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-2"><Library className="w-7 h-7 text-primary" /> Asset Library</h1>
-        <p className="text-sm text-muted-foreground mt-1">Store, search, and reuse images, videos, logos, voiceovers, music, characters, backgrounds, and documents across every module.</p>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-2"><Library className="w-7 h-7 text-primary" /> Media Library</h1>
+          <p className="text-sm text-muted-foreground mt-1">Store, inspect, deduplicate, and reuse images, videos, logos, voiceovers, music, characters, and documents across every studio.</p>
+        </div>
+        <div className="glass rounded-2xl px-4 py-2.5 border border-border min-w-[230px]">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">Storage Usage ({items.length} assets)</span>
+            <span className="font-semibold">{(totalBytes / (1024 * 1024)).toFixed(1)} MB / 50 GB</span>
+          </div>
+          <div className="mt-1.5 h-1.5 rounded-full bg-secondary overflow-hidden">
+            <div className="h-full rounded-full gradient-primary" style={{ width: `${Math.max(pctUsed, 2)}%` }} />
+          </div>
+        </div>
       </header>
 
       {/* Upload */}
@@ -163,6 +179,24 @@ function LibraryPage() {
         <Button variant={favoritesOnly ? "default" : "outline"} onClick={() => setFavoritesOnly((v) => !v)}>
           <Star className="w-4 h-4 mr-1" /> Favorites
         </Button>
+        <div className="inline-flex rounded-xl border border-border p-0.5 bg-card/60">
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            aria-label="Grid view"
+            className={`p-2 rounded-lg ${viewMode === "grid" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+          >
+            <Grid className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            aria-label="List view"
+            className={`p-2 rounded-lg ${viewMode === "list" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+          >
+            <List className="w-4 h-4" />
+          </button>
+        </div>
       </section>
 
       {/* Tag chips */}
@@ -182,7 +216,7 @@ function LibraryPage() {
         </div>
       )}
 
-      {/* Grid */}
+      {/* Grid / List + Asset Details Inspector */}
       {isLoading ? (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
           {Array.from({ length: 10 }).map((_, i) => <div key={i} className="glass rounded-xl aspect-square animate-pulse" />)}
@@ -193,8 +227,71 @@ function LibraryPage() {
           No assets yet. Upload above or generate content — every generated asset can be saved here.
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {items.map((a) => <AssetTile key={a.id} asset={a} onDelete={() => delMut.mutate(a.id)} onFavorite={() => updMut.mutate({ id: a.id, favorite: !a.favorite })} />)}
+        <div className="grid lg:grid-cols-4 gap-5">
+          <div className={selectedAsset ? "lg:col-span-3" : "lg:col-span-4"}>
+            {viewMode === "grid" ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                {items.map((a) => (
+                  <div key={a.id} onClick={() => setSelectedAsset(a)} className="cursor-pointer">
+                    <AssetTile
+                      asset={a}
+                      onDelete={() => {
+                        if (a.usage_count > 0) {
+                          toast.error(`Deletion blocked: "${a.title}" is still referenced in ${a.usage_count} project(s).`);
+                          return;
+                        }
+                        delMut.mutate(a.id);
+                      }}
+                      onFavorite={() => updMut.mutate({ id: a.id, favorite: !a.favorite })}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="glass rounded-2xl border border-border divide-y divide-border/60 overflow-hidden">
+                {items.map((a) => (
+                  <div
+                    key={a.id}
+                    onClick={() => setSelectedAsset(a)}
+                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-accent/40 cursor-pointer text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-medium truncate">{a.title}</div>
+                      <div className="text-[11px] text-muted-foreground">{a.kind} • {a.mime_type || "unknown"} • Refs: {a.usage_count}</div>
+                    </div>
+                    <span className="text-[11px] text-muted-foreground shrink-0">{a.size_bytes ? `${(a.size_bytes / 1024).toFixed(1)} KB` : "—"}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {selectedAsset && (
+            <aside className="glass rounded-2xl p-4 border border-border space-y-3 h-fit">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-sm">Asset Details</h3>
+                <button type="button" onClick={() => setSelectedAsset(null)} className="text-xs text-muted-foreground hover:text-foreground">Close</button>
+              </div>
+              <div className="text-xs font-medium break-words">{selectedAsset.title}</div>
+              <div className="text-[11px] text-muted-foreground space-y-1">
+                <div>Kind: <span className="text-foreground uppercase">{selectedAsset.kind}</span></div>
+                <div>Size: <span className="text-foreground">{selectedAsset.size_bytes ? `${(selectedAsset.size_bytes / 1024).toFixed(1)} KB` : "Unknown"}</span></div>
+                <div className="flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Reference count: {selectedAsset.usage_count}</span>
+                </div>
+              </div>
+              <div className="pt-2 border-t border-border space-y-1.5">
+                <div className="text-[11px] font-medium">Reuse Across Studios</div>
+                <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                  <Link to="/images" className="rounded-lg border border-border p-2 hover:bg-accent inline-flex items-center gap-1">Image Studio <ExternalLink className="w-3 h-3" /></Link>
+                  <Link to="/timeline" className="rounded-lg border border-border p-2 hover:bg-accent inline-flex items-center gap-1">Timeline <ExternalLink className="w-3 h-3" /></Link>
+                  <Link to="/thumbnails" className="rounded-lg border border-border p-2 hover:bg-accent inline-flex items-center gap-1">Thumbnails <ExternalLink className="w-3 h-3" /></Link>
+                  <Link to="/series" className="rounded-lg border border-border p-2 hover:bg-accent inline-flex items-center gap-1">Series Vault <ExternalLink className="w-3 h-3" /></Link>
+                </div>
+              </div>
+            </aside>
+          )}
         </div>
       )}
     </div>

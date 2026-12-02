@@ -9,6 +9,7 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { CREDIT_COSTS, CREDIT_GUIDE_INTRO, ASSET_CREDIT_COST } from "@/lib/credit-costs";
 import { Crown, Users, Layers, Zap, Plus, Shield, ShieldOff, Ban, Loader2, ChevronDown, ChevronRight, Coins, FileText, FileDown, Printer, Image as ImageIcon, Film, Video } from "lucide-react";
 import { promptDialog } from "@/components/prompt-dialog";
+import { AdminNativeRuntimePanel } from "@/components/admin/AdminNativeRuntimePanel";
 
 export const Route = createFileRoute("/_authenticated/admin/")({ component: AdminPanel });
 
@@ -197,6 +198,8 @@ function AdminPanel() {
           </table>
         </div>
       </div>
+
+      <AdminNativeRuntimePanel />
     </div>
   );
 }

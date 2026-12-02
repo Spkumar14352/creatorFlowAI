@@ -146,11 +146,10 @@ export const generateSeoPackageFn = createServerFn({ method: "POST" })
 
       await updateJobProgressAdmin({ jobId: job.id, progress: 85, currentStep: "Saving package" });
 
-      // Persist into projects if a projectId was provided; otherwise return inline.
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      // Persist using the authenticated user-scoped RLS client (context.supabase).
       let projectId = data.projectId ?? null;
       if (!projectId) {
-        const { data: p, error: pErr } = await supabaseAdmin.from("projects").insert({
+        const { data: p, error: pErr } = await context.supabase.from("projects").insert({
           user_id: context.userId,
           content_type: "seo_pack",
           title: `SEO · ${data.topic.slice(0, 80)}`,
@@ -159,7 +158,7 @@ export const generateSeoPackageFn = createServerFn({ method: "POST" })
         }).select("id").single();
         if (!pErr && p) projectId = p.id;
       } else {
-        await supabaseAdmin.from("projects").update({
+        await context.supabase.from("projects").update({
           metadata: { seoPackage: result, contentType: data.contentType, input: data } as never,
           status: "completed",
         }).eq("id", projectId).eq("user_id", context.userId);
@@ -197,8 +196,7 @@ export const regenerateSeoSectionFn = createServerFn({ method: "POST" })
     });
 
     try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: proj, error } = await supabaseAdmin
+      const { data: proj, error } = await context.supabase
         .from("projects").select("id, user_id, metadata").eq("id", data.projectId).maybeSingle();
       if (error || !proj || proj.user_id !== context.userId) throw new Error("project not found");
       const meta = (proj.metadata ?? {}) as { seoPackage?: Record<string, JsonValue>; contentType?: SeoContentType; input?: SeoPackageInput };
@@ -225,9 +223,9 @@ export const regenerateSeoSectionFn = createServerFn({ method: "POST" })
       });
 
       const nextPkg = { ...pkg, [data.sectionKey]: newValue.value };
-      await supabaseAdmin.from("projects").update({
+      await context.supabase.from("projects").update({
         metadata: { ...meta, seoPackage: nextPkg } as never,
-      }).eq("id", data.projectId);
+      }).eq("id", data.projectId).eq("user_id", context.userId);
 
       await markJobCompleteAdmin({ jobId: job.id, outputPayload: { sectionKey: data.sectionKey } as never });
       return { jobId: job.id, sectionKey: data.sectionKey, value: newValue.value };

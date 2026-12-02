@@ -1,5 +1,7 @@
 // Server-side plan enforcement. The browser hides locked features, but this
 // is what actually stops a lower plan from using them.
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import {
   ACTION_FEATURE,
   PLAN_ACCESS_SETTINGS_KEY,
@@ -15,8 +17,11 @@ async function admin() {
   return supabaseAdmin;
 }
 
-export async function getUserTier(userId: string): Promise<{ tier: Tier; isAdmin: boolean }> {
-  const db = await admin();
+export async function getUserTier(
+  userId: string,
+  userClient?: SupabaseClient<Database>,
+): Promise<{ tier: Tier; isAdmin: boolean }> {
+  const db = userClient ?? (await admin());
   const [{ data: isAdmin }, { data: sub }] = await Promise.all([
     db.rpc("is_admin", { _user_id: userId }),
     db
@@ -33,8 +38,8 @@ export async function getUserTier(userId: string): Promise<{ tier: Tier; isAdmin
   return { tier: expired ? "free" : tierForPlan(row?.plan_name), isAdmin: !!isAdmin };
 }
 
-async function getOverrides() {
-  const db = await admin();
+async function getOverrides(userClient?: SupabaseClient<Database>) {
+  const db = userClient ?? (await admin());
   const { data } = await db
     .from("app_settings")
     .select("value")
@@ -44,21 +49,35 @@ async function getOverrides() {
 }
 
 /** Throws `plan_required:{...}` when the user's plan doesn't include the feature. */
-export async function assertFeature(userId: string, featureId: string): Promise<void> {
-  const [{ tier, isAdmin }, overrides] = await Promise.all([getUserTier(userId), getOverrides()]);
+export async function assertFeature(
+  userId: string,
+  featureId: string,
+  userClient?: SupabaseClient<Database>,
+): Promise<void> {
+  const [{ tier, isAdmin }, overrides] = await Promise.all([
+    getUserTier(userId, userClient),
+    getOverrides(userClient),
+  ]);
   const check = checkFeature(featureId, tier, isAdmin, overrides);
   if (!check.allowed) throw planRequiredError(check.feature, check.required);
 }
 
 /** Enforce the feature behind a credit-charged action, if it has one. */
-export async function assertActionAllowed(userId: string, action: string): Promise<void> {
+export async function assertActionAllowed(
+  userId: string,
+  action: string,
+  userClient?: SupabaseClient<Database>,
+): Promise<void> {
   const featureId = ACTION_FEATURE[action];
-  if (featureId) await assertFeature(userId, featureId);
+  if (featureId) await assertFeature(userId, featureId, userClient);
 }
 
 /** Max connected accounts per platform for this user (Infinity for admins). */
-export async function maxAccountsPerPlatform(userId: string): Promise<number> {
-  const { tier, isAdmin } = await getUserTier(userId);
+export async function maxAccountsPerPlatform(
+  userId: string,
+  userClient?: SupabaseClient<Database>,
+): Promise<number> {
+  const { tier, isAdmin } = await getUserTier(userId, userClient);
   if (isAdmin) return Number.POSITIVE_INFINITY;
   const { MAX_ACCOUNTS_PER_PLATFORM } = await import("./plan-access");
   return MAX_ACCOUNTS_PER_PLATFORM[tier];
