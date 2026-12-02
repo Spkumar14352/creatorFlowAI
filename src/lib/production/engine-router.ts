@@ -24,6 +24,7 @@ import type {
 } from "./contracts";
 import { findEnginesForCapability, listAllEngines } from "./engine-registry";
 import { listCatalogModels } from "./model-catalog";
+import { checkModelLicensePermission, getManagedModelById } from "./model-manager";
 
 export type RouterEnvironment = {
   envPresent: Record<string, boolean>;
@@ -349,4 +350,113 @@ function resolveModelId(engine: EngineMetadata, preferredModelId?: string): stri
     if (match) return match.id;
   }
   return engine.model;
+}
+
+export type RuntimeTelemetryContext = RouterEnvironment & {
+  commercialSaasMode: boolean;
+  allowNonCommercialDevEval?: boolean;
+  freeRamGb: number;
+  queueLoad?: number;
+  installedManagedModelIds?: string[];
+  workerHealthy?: boolean;
+};
+
+export type RoutingAuditRecord = {
+  timestamp: string;
+  capability: EngineCategory;
+  modeRequested: ProductionMode;
+  selectedEngineId: string | null;
+  selectedModelId: string | null;
+  licensePermitted: boolean;
+  selectionReason: string;
+  alternatives: Array<{ engineId: string; label: string; available: boolean; reason: string }>;
+  estimatedExternalCredits: number;
+};
+
+/**
+ * Phase 06 Runtime-, Resource-, Queue-, and License-Aware Engine Router (§18).
+ */
+export function routeWithRuntimeTelemetry(
+  req: RouteEngineInput,
+  runtimeEnv: RuntimeTelemetryContext,
+): { decision: RouteEngineDecision; audit: RoutingAuditRecord } {
+  const now = new Date().toISOString();
+
+  if (req.preferredModelId) {
+    const managed = getManagedModelById(req.preferredModelId);
+    if (managed) {
+      const lic = checkModelLicensePermission(managed, {
+        commercialSaasMode: runtimeEnv.commercialSaasMode,
+        allowNonCommercialDevEval: runtimeEnv.allowNonCommercialDevEval,
+      });
+      if (!lic.permitted) {
+        const decision: RouteEngineDecision = {
+          ok: false,
+          error: {
+            code: "unauthorized_fallback",
+            message: lic.reason,
+            retryable: false,
+            provider: managed.publisher,
+          },
+          alternatives: [],
+        };
+        return {
+          decision,
+          audit: {
+            timestamp: now,
+            capability: req.capability,
+            modeRequested: req.productionMode,
+            selectedEngineId: null,
+            selectedModelId: managed.id,
+            licensePermitted: false,
+            selectionReason: lic.reason,
+            alternatives: [],
+            estimatedExternalCredits: req.estimatedCreditsIfExternal ?? 0,
+          },
+        };
+      }
+
+      if (managed.minRamGb > runtimeEnv.freeRamGb && managed.lifecycleState !== "ready") {
+        // Warn when available RAM is below model minimum
+        const ramMsg = `Insufficient free RAM (${runtimeEnv.freeRamGb.toFixed(1)} GB free < ${managed.minRamGb} GB required for ${managed.officialName}).`;
+        if (managed.minVramGb === 0 && runtimeEnv.freeRamGb < 1.0) {
+          const decision: RouteEngineDecision = {
+            ok: false,
+            error: { code: "hardware_insufficient", message: ramMsg, retryable: true },
+            alternatives: [],
+          };
+          return {
+            decision,
+            audit: {
+              timestamp: now,
+              capability: req.capability,
+              modeRequested: req.productionMode,
+              selectedEngineId: null,
+              selectedModelId: managed.id,
+              licensePermitted: true,
+              selectionReason: ramMsg,
+              alternatives: [],
+              estimatedExternalCredits: 0,
+            },
+          };
+        }
+      }
+    }
+  }
+
+  const decision = routeProductionEngine(req, runtimeEnv);
+  return {
+    decision,
+    audit: {
+      timestamp: now,
+      capability: req.capability,
+      modeRequested: req.productionMode,
+      selectedEngineId: decision.ok ? decision.selectedEngine.id : null,
+      selectedModelId: decision.ok ? decision.selectedModelId : null,
+      licensePermitted: decision.ok,
+      selectionReason: decision.ok ? decision.reason : decision.error.message,
+      alternatives: decision.alternatives,
+      estimatedExternalCredits: decision.ok && decision.isExternalPaidApi ? (req.estimatedCreditsIfExternal ?? 1) : 0,
+    },
+  };
 }

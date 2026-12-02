@@ -20,6 +20,7 @@ dist-ssr
 .env.development
 .env.production
 .env.preview
+.local-artifacts/
 
 # Wrangler / Cloudflare
 .wrangler/
