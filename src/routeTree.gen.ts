@@ -29,9 +29,11 @@ import { Route as AuthenticatedBrandKitRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
 import { Route as AuthenticatedCaptionsRouteImport } from './routes/_authenticated/captions'
 import { Route as AuthenticatedCarouselsRouteImport } from './routes/_authenticated/carousels'
+import { Route as AuthenticatedCharactersRouteImport } from './routes/_authenticated/characters'
 import { Route as AuthenticatedConnectionsRouteImport } from './routes/_authenticated/connections'
 import { Route as AuthenticatedCreateRouteImport } from './routes/_authenticated/create'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDocumentaryRouteImport } from './routes/_authenticated/documentary'
 import { Route as AuthenticatedImagesRouteImport } from './routes/_authenticated/images'
 import { Route as AuthenticatedInvoicesRouteImport } from './routes/_authenticated/invoices'
 import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticated/library'
@@ -41,9 +43,11 @@ import { Route as AuthenticatedModelStudioRouteImport } from './routes/_authenti
 import { Route as AuthenticatedPromoVideosRouteImport } from './routes/_authenticated/promo-videos'
 import { Route as AuthenticatedRepurposeRouteImport } from './routes/_authenticated/repurpose'
 import { Route as AuthenticatedResearchRouteImport } from './routes/_authenticated/research'
+import { Route as AuthenticatedScriptEditorRouteImport } from './routes/_authenticated/script-editor'
 import { Route as AuthenticatedSeoRouteImport } from './routes/_authenticated/seo'
 import { Route as AuthenticatedSeriesRouteImport } from './routes/_authenticated/series'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedStoryboardRouteImport } from './routes/_authenticated/storyboard'
 import { Route as AuthenticatedStrategyRouteImport } from './routes/_authenticated/strategy'
 import { Route as AuthenticatedTemplatesRouteImport } from './routes/_authenticated/templates'
 import { Route as AuthenticatedThumbnailsRouteImport } from './routes/_authenticated/thumbnails'
@@ -181,6 +185,11 @@ const AuthenticatedCarouselsRoute = AuthenticatedCarouselsRouteImport.update({
   path: '/carousels',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCharactersRoute = AuthenticatedCharactersRouteImport.update({
+  id: '/characters',
+  path: '/characters',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedConnectionsRoute =
   AuthenticatedConnectionsRouteImport.update({
     id: '/connections',
@@ -197,6 +206,12 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDocumentaryRoute =
+  AuthenticatedDocumentaryRouteImport.update({
+    id: '/documentary',
+    path: '/documentary',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedImagesRoute = AuthenticatedImagesRouteImport.update({
   id: '/images',
   path: '/images',
@@ -246,6 +261,12 @@ const AuthenticatedResearchRoute = AuthenticatedResearchRouteImport.update({
   path: '/research',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedScriptEditorRoute =
+  AuthenticatedScriptEditorRouteImport.update({
+    id: '/script-editor',
+    path: '/script-editor',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSeoRoute = AuthenticatedSeoRouteImport.update({
   id: '/seo',
   path: '/seo',
@@ -259,6 +280,11 @@ const AuthenticatedSeriesRoute = AuthenticatedSeriesRouteImport.update({
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStoryboardRoute = AuthenticatedStoryboardRouteImport.update({
+  id: '/storyboard',
+  path: '/storyboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedStrategyRoute = AuthenticatedStrategyRouteImport.update({
@@ -485,9 +511,11 @@ export interface FileRoutesByFullPath {
   '/calendar': typeof AuthenticatedCalendarRoute
   '/captions': typeof AuthenticatedCaptionsRoute
   '/carousels': typeof AuthenticatedCarouselsRoute
+  '/characters': typeof AuthenticatedCharactersRoute
   '/connections': typeof AuthenticatedConnectionsRoute
   '/create': typeof AuthenticatedCreateRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/documentary': typeof AuthenticatedDocumentaryRoute
   '/images': typeof AuthenticatedImagesRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/library': typeof AuthenticatedLibraryRoute
@@ -497,9 +525,11 @@ export interface FileRoutesByFullPath {
   '/promo-videos': typeof AuthenticatedPromoVideosRoute
   '/repurpose': typeof AuthenticatedRepurposeRoute
   '/research': typeof AuthenticatedResearchRoute
+  '/script-editor': typeof AuthenticatedScriptEditorRoute
   '/seo': typeof AuthenticatedSeoRoute
   '/series': typeof AuthenticatedSeriesRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/storyboard': typeof AuthenticatedStoryboardRoute
   '/strategy': typeof AuthenticatedStrategyRoute
   '/templates': typeof AuthenticatedTemplatesRoute
   '/thumbnails': typeof AuthenticatedThumbnailsRoute
@@ -556,9 +586,11 @@ export interface FileRoutesByTo {
   '/calendar': typeof AuthenticatedCalendarRoute
   '/captions': typeof AuthenticatedCaptionsRoute
   '/carousels': typeof AuthenticatedCarouselsRoute
+  '/characters': typeof AuthenticatedCharactersRoute
   '/connections': typeof AuthenticatedConnectionsRoute
   '/create': typeof AuthenticatedCreateRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/documentary': typeof AuthenticatedDocumentaryRoute
   '/images': typeof AuthenticatedImagesRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/library': typeof AuthenticatedLibraryRoute
@@ -567,9 +599,11 @@ export interface FileRoutesByTo {
   '/promo-videos': typeof AuthenticatedPromoVideosRoute
   '/repurpose': typeof AuthenticatedRepurposeRoute
   '/research': typeof AuthenticatedResearchRoute
+  '/script-editor': typeof AuthenticatedScriptEditorRoute
   '/seo': typeof AuthenticatedSeoRoute
   '/series': typeof AuthenticatedSeriesRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/storyboard': typeof AuthenticatedStoryboardRoute
   '/strategy': typeof AuthenticatedStrategyRoute
   '/templates': typeof AuthenticatedTemplatesRoute
   '/thumbnails': typeof AuthenticatedThumbnailsRoute
@@ -629,9 +663,11 @@ export interface FileRoutesById {
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
   '/_authenticated/captions': typeof AuthenticatedCaptionsRoute
   '/_authenticated/carousels': typeof AuthenticatedCarouselsRoute
+  '/_authenticated/characters': typeof AuthenticatedCharactersRoute
   '/_authenticated/connections': typeof AuthenticatedConnectionsRoute
   '/_authenticated/create': typeof AuthenticatedCreateRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/documentary': typeof AuthenticatedDocumentaryRoute
   '/_authenticated/images': typeof AuthenticatedImagesRoute
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
   '/_authenticated/library': typeof AuthenticatedLibraryRoute
@@ -641,9 +677,11 @@ export interface FileRoutesById {
   '/_authenticated/promo-videos': typeof AuthenticatedPromoVideosRoute
   '/_authenticated/repurpose': typeof AuthenticatedRepurposeRoute
   '/_authenticated/research': typeof AuthenticatedResearchRoute
+  '/_authenticated/script-editor': typeof AuthenticatedScriptEditorRoute
   '/_authenticated/seo': typeof AuthenticatedSeoRoute
   '/_authenticated/series': typeof AuthenticatedSeriesRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/storyboard': typeof AuthenticatedStoryboardRoute
   '/_authenticated/strategy': typeof AuthenticatedStrategyRoute
   '/_authenticated/templates': typeof AuthenticatedTemplatesRoute
   '/_authenticated/thumbnails': typeof AuthenticatedThumbnailsRoute
@@ -703,9 +741,11 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/captions'
     | '/carousels'
+    | '/characters'
     | '/connections'
     | '/create'
     | '/dashboard'
+    | '/documentary'
     | '/images'
     | '/invoices'
     | '/library'
@@ -715,9 +755,11 @@ export interface FileRouteTypes {
     | '/promo-videos'
     | '/repurpose'
     | '/research'
+    | '/script-editor'
     | '/seo'
     | '/series'
     | '/settings'
+    | '/storyboard'
     | '/strategy'
     | '/templates'
     | '/thumbnails'
@@ -774,9 +816,11 @@ export interface FileRouteTypes {
     | '/calendar'
     | '/captions'
     | '/carousels'
+    | '/characters'
     | '/connections'
     | '/create'
     | '/dashboard'
+    | '/documentary'
     | '/images'
     | '/invoices'
     | '/library'
@@ -785,9 +829,11 @@ export interface FileRouteTypes {
     | '/promo-videos'
     | '/repurpose'
     | '/research'
+    | '/script-editor'
     | '/seo'
     | '/series'
     | '/settings'
+    | '/storyboard'
     | '/strategy'
     | '/templates'
     | '/thumbnails'
@@ -846,9 +892,11 @@ export interface FileRouteTypes {
     | '/_authenticated/calendar'
     | '/_authenticated/captions'
     | '/_authenticated/carousels'
+    | '/_authenticated/characters'
     | '/_authenticated/connections'
     | '/_authenticated/create'
     | '/_authenticated/dashboard'
+    | '/_authenticated/documentary'
     | '/_authenticated/images'
     | '/_authenticated/invoices'
     | '/_authenticated/library'
@@ -858,9 +906,11 @@ export interface FileRouteTypes {
     | '/_authenticated/promo-videos'
     | '/_authenticated/repurpose'
     | '/_authenticated/research'
+    | '/_authenticated/script-editor'
     | '/_authenticated/seo'
     | '/_authenticated/series'
     | '/_authenticated/settings'
+    | '/_authenticated/storyboard'
     | '/_authenticated/strategy'
     | '/_authenticated/templates'
     | '/_authenticated/thumbnails'
@@ -1065,6 +1115,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCarouselsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/characters': {
+      id: '/_authenticated/characters'
+      path: '/characters'
+      fullPath: '/characters'
+      preLoaderRoute: typeof AuthenticatedCharactersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/connections': {
       id: '/_authenticated/connections'
       path: '/connections'
@@ -1084,6 +1141,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/documentary': {
+      id: '/_authenticated/documentary'
+      path: '/documentary'
+      fullPath: '/documentary'
+      preLoaderRoute: typeof AuthenticatedDocumentaryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/images': {
@@ -1149,6 +1213,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedResearchRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/script-editor': {
+      id: '/_authenticated/script-editor'
+      path: '/script-editor'
+      fullPath: '/script-editor'
+      preLoaderRoute: typeof AuthenticatedScriptEditorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/seo': {
       id: '/_authenticated/seo'
       path: '/seo'
@@ -1168,6 +1239,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/storyboard': {
+      id: '/_authenticated/storyboard'
+      path: '/storyboard'
+      fullPath: '/storyboard'
+      preLoaderRoute: typeof AuthenticatedStoryboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/strategy': {
@@ -1503,9 +1581,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
   AuthenticatedCaptionsRoute: typeof AuthenticatedCaptionsRoute
   AuthenticatedCarouselsRoute: typeof AuthenticatedCarouselsRoute
+  AuthenticatedCharactersRoute: typeof AuthenticatedCharactersRoute
   AuthenticatedConnectionsRoute: typeof AuthenticatedConnectionsRoute
   AuthenticatedCreateRoute: typeof AuthenticatedCreateRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDocumentaryRoute: typeof AuthenticatedDocumentaryRoute
   AuthenticatedImagesRoute: typeof AuthenticatedImagesRoute
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
   AuthenticatedLibraryRoute: typeof AuthenticatedLibraryRoute
@@ -1515,9 +1595,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPromoVideosRoute: typeof AuthenticatedPromoVideosRoute
   AuthenticatedRepurposeRoute: typeof AuthenticatedRepurposeRoute
   AuthenticatedResearchRoute: typeof AuthenticatedResearchRoute
+  AuthenticatedScriptEditorRoute: typeof AuthenticatedScriptEditorRoute
   AuthenticatedSeoRoute: typeof AuthenticatedSeoRoute
   AuthenticatedSeriesRoute: typeof AuthenticatedSeriesRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedStoryboardRoute: typeof AuthenticatedStoryboardRoute
   AuthenticatedStrategyRoute: typeof AuthenticatedStrategyRoute
   AuthenticatedTemplatesRoute: typeof AuthenticatedTemplatesRoute
   AuthenticatedThumbnailsRoute: typeof AuthenticatedThumbnailsRoute
@@ -1540,9 +1622,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
   AuthenticatedCaptionsRoute: AuthenticatedCaptionsRoute,
   AuthenticatedCarouselsRoute: AuthenticatedCarouselsRoute,
+  AuthenticatedCharactersRoute: AuthenticatedCharactersRoute,
   AuthenticatedConnectionsRoute: AuthenticatedConnectionsRoute,
   AuthenticatedCreateRoute: AuthenticatedCreateRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDocumentaryRoute: AuthenticatedDocumentaryRoute,
   AuthenticatedImagesRoute: AuthenticatedImagesRoute,
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
   AuthenticatedLibraryRoute: AuthenticatedLibraryRoute,
@@ -1552,9 +1636,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPromoVideosRoute: AuthenticatedPromoVideosRoute,
   AuthenticatedRepurposeRoute: AuthenticatedRepurposeRoute,
   AuthenticatedResearchRoute: AuthenticatedResearchRoute,
+  AuthenticatedScriptEditorRoute: AuthenticatedScriptEditorRoute,
   AuthenticatedSeoRoute: AuthenticatedSeoRoute,
   AuthenticatedSeriesRoute: AuthenticatedSeriesRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedStoryboardRoute: AuthenticatedStoryboardRoute,
   AuthenticatedStrategyRoute: AuthenticatedStrategyRoute,
   AuthenticatedTemplatesRoute: AuthenticatedTemplatesRoute,
   AuthenticatedThumbnailsRoute: AuthenticatedThumbnailsRoute,

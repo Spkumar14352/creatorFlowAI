@@ -12,6 +12,7 @@
 // Adapters: LinkedIn (text, image, video), Facebook Page (text, photo, video),
 // Instagram Business (image, carousel, reel), YouTube (video upload).
 import { GRAPH, PLATFORM_TO_PROVIDER, type PlatformId } from "./oauth-providers.server";
+import { assertSafeExternalMediaUrl } from "./production/media-assets";
 
 type Admin = (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"];
 
@@ -83,7 +84,8 @@ async function resolveMedia(admin: Admin, userId: string, raw: string): Promise<
     if (!error && data) return { kind, url: data.signedUrl, mime: kind === "video" ? "video/mp4" : "image/jpeg" };
   }
   // No storage path and no telling extension (e.g. some AI provider links):
-  // ask the server what it is.
+  // validate external URL against SSRF targets before probing.
+  assertSafeExternalMediaUrl(raw);
   if (!/\.(mp4|mov|m4v|webm|jpe?g|png|webp|gif)(\?|$)/i.test(raw)) {
     try {
       const head = await fetch(raw, { method: "HEAD" });
@@ -96,6 +98,7 @@ async function resolveMedia(admin: Admin, userId: string, raw: string): Promise<
 }
 
 async function fetchBytes(media: Media): Promise<{ bytes: ArrayBuffer; mime: string }> {
+  assertSafeExternalMediaUrl(media.url);
   const r = await fetch(media.url);
   if (!r.ok) throw new PublishError(`Couldn't download media (${r.status})`, true);
   return { bytes: await r.arrayBuffer(), mime: r.headers.get("content-type") ?? media.mime };

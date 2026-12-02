@@ -44,6 +44,8 @@ import {
   Home,
   HelpCircle,
   Video,
+  FileText,
+  Users,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -122,13 +124,16 @@ const SECTIONS: readonly NavSection[] = [
     label: "Create",
     items: [
       { to: "/create", label: "Create Project", icon: Plus },
-      { to: "/videos", search: { new: "idea" }, label: "Video Studio", icon: Video },
-      { to: "/create", search: { type: "documentary" }, label: "Documentary", icon: Film },
+      { to: "/videos", search: { new: "idea" }, label: "Video Studio", icon: Video, moduleId: "videos" },
+      { to: "/documentary", label: "Documentary Studio", icon: Film, moduleId: "videos" },
+      { to: "/script-editor", label: "Script & Story", icon: FileText, moduleId: "videos" },
+      { to: "/storyboard", label: "Storyboard & Blueprint", icon: Layers, moduleId: "videos" },
+      { to: "/images", label: "Image Studio", icon: ImageIcon, moduleId: "images" },
+      { to: "/characters", label: "Character Studio", icon: Users },
       { to: "/create", label: "AI Studio", icon: Bot },
       { to: "/model-studio", label: "Model Studio", icon: Clapperboard },
       { to: "/promo-videos", label: "Business Promo", icon: Megaphone, moduleId: "promo_videos" },
       { to: "/ad-creatives", label: "Ad Creatives", icon: Target },
-      { to: "/images", label: "Image Studio", icon: ImageIcon, moduleId: "images" },
       { to: "/thumbnails", label: "Thumbnail Studio", icon: Sparkles, moduleId: "thumbnails" },
       { to: "/carousels", label: "Carousel Studio", icon: Layers, moduleId: "carousels" },
       { to: "/captions", label: "Captions", icon: Type, moduleId: "captions" },

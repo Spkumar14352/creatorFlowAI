@@ -1,0 +1,21 @@
+# CreatorFlowAI V2 — Database Plan & Phase 03 Additive Migration
+
+**Draft Migration File:** [`supabase/migrations/20261202000100_phase03_production_foundation.sql`](file:///d:/Work/Non-Project/APP/creatorFlowAI/supabase/migrations/20261202000100_phase03_production_foundation.sql)  
+**Execution Status:** **Prepared Locally Only (NOT executed against production database)**
+
+## 1. Existing Tables Reused (Zero Duplication)
+Audited against `src/integrations/supabase/types.ts` and `supabase/migrations/`:
+- `generation_jobs` (reused for all queue states via `queued | validating | processing | rendering | uploading | completed | failed | cancelled`)
+- `render_jobs`, `generated_assets`, `asset_library`
+- `raw_video_outputs`, `narration_versions`, `subtitle_versions`, `final_video_exports`
+- `credit_ledger`, `pricing_plans`, `credit_packs`, `provider_status`
+- `projects`, `project_scenes`, `characters`, `dialogue_lines`, `lip_sync_jobs`, `scheduled_posts`
+
+## 2. Additive Changes in Draft Migration
+1. **`public.generation_jobs` columns + indexes:** Adds `engine_id`, `model_id`, `workspace_id`, `scene_id`, `priority`, `max_retries`, `worker_lease_owner`, `worker_lease_expires_at`, `estimated_provider_usd`, `actual_provider_usd`, `uncertain_completion`, plus queue-claim & stale-lease partial indexes.
+2. **`public.generated_assets` columns + index:** Adds `workspace_id`, `mime_type`, `byte_size`, `width`, `height`, `duration_sec`, `fps`, `engine_id`, `model_id`, `license_info`, `version`, `parent_asset_ids`, `is_original_source`.
+3. **New orchestration tables (missing in baseline):** `public.production_workflows`, `public.production_workflow_steps`, and `public.approval_records` with user-scoped RLS policies (`auth.uid() = user_id`).
+4. **Security Hardening (Risks R-01 & R-02):** Adds `trg_guard_profile_sensitive_columns` blocking non-service-role client updates to `user_credits`, `lifetime_credits`, `is_admin`, `role`, and drops self-write RLS policies `"Users insert own subscription"` / `"Users update own subscription"`.
+
+## 3. Approval & Rollback Policy
+Apply only in a local Supabase instance or staging project after owner review. Rollback SQL is embedded at the bottom of the migration file.

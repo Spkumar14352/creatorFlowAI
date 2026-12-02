@@ -52,6 +52,12 @@ import {
   type FlowWriterProviderId,
 } from "@/lib/engines/flow-writer";
 import {
+  estimateProductionCost,
+  routeProductionEngine,
+  type ProductionMode as RouterProductionMode,
+  type QualityStrategy,
+} from "@/lib/production";
+import {
   DEFAULT_FOLDERS,
   createProjectDraft,
   suggestFolderForType,
@@ -284,6 +290,7 @@ function CreateNewProjectPage() {
   const [tone, setTone] = useState("Educational");
   const [aiModel, setAiModel] = useState<FlowWriterProviderId>("flowwriter-mock");
   const [providerMode, setProviderMode] = useState<"native" | "hybrid" | "premium">("hybrid");
+  const [qualityStrategy, setQualityStrategy] = useState<QualityStrategy>("economy");
   const [productionMode, setProductionMode] = useState<"automatic" | "manual">("automatic");
   const [selectedBrand, setSelectedBrand] = useState("");
   const [folder, setFolder] = useState(() => suggestFolderForType(initialType, initialTile.defaultPlatform));
@@ -375,6 +382,49 @@ function CreateNewProjectPage() {
     [contentType, durationSec, slideCount, language],
   );
 
+  const routerMode: RouterProductionMode =
+    providerMode === "native" ? "native" : providerMode === "premium" ? "premium_api" : "smart_hybrid";
+
+  const engineDecision = useMemo(
+    () =>
+      routeProductionEngine(
+        {
+          capability:
+            contentType === "ai_image" || contentType === "thumbnail"
+              ? "image_generation"
+              : "scriptwriting",
+          productionMode: routerMode,
+          qualityStrategy,
+          language: language === "Telugu" ? "te" : language === "Hindi" ? "hi" : "en",
+          preferredModelId: aiModel,
+          userTier: (access?.plan?.toLowerCase() as "free" | "starter" | "creator" | "pro") || "free",
+          allowPaidFallback: providerMode !== "native",
+        },
+        {
+          envPresent: {},
+          hasNvidiaGpu: false,
+          availableVramGb: 0,
+          hasFfmpeg: true,
+          allowLiveExternalApis: false,
+          allowMockEngines: true,
+        },
+      ),
+    [contentType, routerMode, qualityStrategy, language, aiModel, access?.plan, providerMode],
+  );
+
+  const unifiedEstimate = useMemo(
+    () =>
+      estimateProductionCost({
+        modelId: aiModel === "flowwriter-native-local" ? "flowwriter-qwen-native" : aiModel === "openrouter-live" ? "google/gemini-2.5-flash" : "flowwriter-mock",
+        productionMode: routerMode,
+        qualityStrategy,
+        contentType,
+        durationSec,
+        language: language === "Telugu" ? "te" : language === "Hindi" ? "hi" : "en",
+      }),
+    [aiModel, routerMode, qualityStrategy, contentType, durationSec, language],
+  );
+
   const selectedStyleDef = getStyle(styleId);
   const selectedTypeMeta = CONTENT_TYPES_BY_ID[contentType];
   const visibleTypeTiles = mode === "advanced" ? [...CORE_TYPES, ...EXTRA_TYPES] : CORE_TYPES;
@@ -425,6 +475,7 @@ function CreateNewProjectPage() {
           folder,
           production_mode: productionMode,
           provider_mode: providerMode,
+          quality_strategy: qualityStrategy,
           ai_model: aiModel,
           narration_style: narrationStyle,
           reference_images: refImages,
@@ -1090,6 +1141,32 @@ function CreateNewProjectPage() {
               </div>
 
               <div className="space-y-1">
+                <span className="text-xs font-medium text-foreground">Quality Strategy</span>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {(
+                    [
+                      { id: "economy", label: "Economy" },
+                      { id: "hybrid_pro", label: "Hybrid Pro" },
+                      { id: "full_cinematic", label: "Cinematic" },
+                    ] as const
+                  ).map((qs) => (
+                    <button
+                      key={qs.id}
+                      type="button"
+                      onClick={() => setQualityStrategy(qs.id)}
+                      className={`rounded-lg border px-2 py-1.5 text-[11px] font-medium transition ${
+                        qualityStrategy === qs.id
+                          ? "border-primary bg-primary/15 text-foreground"
+                          : "border-border bg-secondary/50 text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {qs.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1">
                 <span className="text-xs font-medium text-foreground">Provider Strategy</span>
                 <div className="grid grid-cols-3 gap-1.5">
                   {(
@@ -1112,6 +1189,11 @@ function CreateNewProjectPage() {
                       {pm.label}
                     </button>
                   ))}
+                </div>
+                <div className="rounded-lg border border-border/80 bg-secondary/40 px-2.5 py-1.5 text-[10px] text-muted-foreground">
+                  {engineDecision.ok
+                    ? `Engine Router: ${engineDecision.selectedEngine.name} (${engineDecision.isMock ? "Mock · ₹0" : engineDecision.modeUsed})`
+                    : `Engine Notice: ${engineDecision.error.message}`}
                 </div>
               </div>
 
@@ -1261,9 +1343,15 @@ function CreateNewProjectPage() {
               Estimated Full Generation Cost
             </div>
             <div className="text-xl font-bold text-foreground [font-family:'Space_Grotesk',Inter,sans-serif]">
-              ≈ {estimate.total} Credits
+              {unifiedEstimate.pricingStatus === "unavailable"
+                ? "Pricing Unavailable"
+                : `≈ ${unifiedEstimate.isMock ? estimate.total : (unifiedEstimate.userCreditCost ?? estimate.total)} Credits`}
             </div>
-            <div className="text-[10px] text-muted-foreground">{estimate.parts}</div>
+            <div className="text-[10px] text-muted-foreground">
+              {unifiedEstimate.pricingStatus === "unavailable"
+                ? unifiedEstimate.reason
+                : `${estimate.parts} · ${qualityStrategy.replace("_", " ")}`}
+            </div>
             <div className="pt-1 text-[10px] font-semibold text-teal-600 dark:text-teal-300">
               {aiModel === "flowwriter-mock"
                 ? "Dev Mock Mode · Save Draft & Mock Create use 0 credits"

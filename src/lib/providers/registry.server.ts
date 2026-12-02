@@ -100,3 +100,37 @@ export function requireCapability(cap: Capability): ProviderConfig {
   }
   return cfg;
 }
+
+/**
+ * Inspect server-side environment & binary availability cleanly without
+ * exposing secret values to the client. Used by Phase 03 Engine Router.
+ */
+export async function getServerRouterEnvironment() {
+  const { existsSync } = await import("node:fs");
+  let hasFfmpeg = Boolean(process.env.FFMPEG_PATH && existsSync(process.env.FFMPEG_PATH));
+  if (!hasFfmpeg) {
+    try {
+      const mod = (await import("ffmpeg-static")) as unknown as { default?: string | null } | string;
+      const p = typeof mod === "string" ? mod : mod.default;
+      if (p && existsSync(p)) hasFfmpeg = true;
+    } catch {
+      /* fallback */
+    }
+  }
+  return {
+    envPresent: {
+      OPENROUTER_API_KEY: Boolean(process.env.OPENROUTER_API_KEY),
+      LOVABLE_API_KEY: Boolean(process.env.LOVABLE_API_KEY),
+      FAL_KEY: Boolean(process.env.FAL_KEY),
+      YOUTUBE_API_KEY: Boolean(process.env.YOUTUBE_API_KEY),
+      STT_PROVIDER: Boolean(process.env.STT_PROVIDER),
+      VIDEO_RENDER_PROVIDER: Boolean(process.env.VIDEO_RENDER_PROVIDER),
+      CRON_SECRET: Boolean(process.env.CRON_SECRET),
+    },
+    hasNvidiaGpu: Boolean(process.env.CUDA_VISIBLE_DEVICES && process.env.CUDA_VISIBLE_DEVICES !== "-1"),
+    availableVramGb: Number(process.env.GPU_VRAM_GB ?? 0),
+    hasFfmpeg,
+    allowLiveExternalApis: process.env.ALLOW_LIVE_AI_APIS === "true",
+    allowMockEngines: process.env.DISABLE_MOCK_ENGINES !== "true",
+  };
+}

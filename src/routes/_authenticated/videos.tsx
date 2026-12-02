@@ -67,6 +67,7 @@ import styleCyberpunk from "@/assets/style-cyberpunk.jpg";
 import styleMinimal from "@/assets/style-minimal.jpg";
 import styleFuturistic from "@/assets/style-futuristic.jpg";
 import { VoicePicker } from "@/components/voice-picker";
+import { AiVideoStudioV2 } from "@/components/studios/ai-video-studio-v2";
 
 /** Turn low-level failures into something a creator can act on. */
 function friendlyVideoError(e: unknown, fallback: string): string {
@@ -303,11 +304,12 @@ function VideosPage() {
   const [view, setView] = useState<View>("landing");
   const { new: startNew } = Route.useSearch();
   const navigateSelf = Route.useNavigate();
+  const [showSavedDrawer, setShowSavedDrawer] = useState(false);
   const [startMode, setStartMode] = useState<"idea" | "script" | undefined>(undefined);
   useEffect(() => {
     if (!startNew) return;
     setStartMode(startNew);
-    setView("input");
+    setView("landing");
     // Drop the param so choosing the same option again from the Create menu still works.
     void navigateSelf({ search: {}, replace: true });
   }, [startNew, navigateSelf]);
@@ -665,62 +667,67 @@ function VideosPage() {
     toast.success("Thumbnail deleted");
   }
 
-  const showHeaderNewBtn = view === "landing" || view === "input";
+  const showHeaderNewBtn = view === "input";
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          {view === "input" ? (
-            <>
-              <h1 className="text-3xl md:text-4xl font-bold">
-                AI <span className="gradient-text">Video Studio</span>
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                You review the script and every scene before media credits are spent.
-              </p>
-            </>
-          ) : (
-            <>
-              <h1 className="text-3xl md:text-4xl font-bold">Projects</h1>
-              <p className="text-muted-foreground mt-1">
-                Every video and short you've made — open one to edit, download or schedule it.
-              </p>
-            </>
+      {view !== "landing" && (
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-bold">
+              AI <span className="gradient-text">Video Studio</span>
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              You review the script and every scene before media credits are spent.
+            </p>
+          </div>
+          {showHeaderNewBtn && (
+            <button
+              onClick={() => setView("landing")}
+              className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold hover:bg-accent transition"
+            >
+              V2 Studio View
+            </button>
           )}
         </div>
-        {showHeaderNewBtn && (
-          <button
-            onClick={() => setView("input")}
-            className="rounded-xl gradient-primary text-white px-4 py-2.5 text-sm font-semibold flex items-center gap-2 shrink-0 shadow-[var(--shadow-glow)] hover:brightness-110 transition"
-          >
-            <Plus className="w-4 h-4" /> New video
-          </button>
-        )}
-      </div>
+      )}
 
       {view === "landing" && (
-        <>
-          {inProgress.length > 0 && (
-            <InProgressJobs jobs={inProgress} onResume={resumeJob} onDiscard={discardJob} />
-          )}
-          <ProjectsSection
-            contentTypes={["long_video", "short_reel", "ugc", "talking_object", "documentary", "product_promo"]}
-            title="Your videos"
-            cacheKey="videos"
-            thumbnailAspect="landscape"
-            showTypeFilter
-            showStatusFilter
-            hideEmptyState
-            onCount={setProjectCount}
+        <div className="space-y-6">
+          <AiVideoStudioV2
+            initialMode={startMode}
+            initialTopic={handoff?.titles?.[0] || handoff?.topic}
+            onLaunchClassicLive={() => setView("input")}
+            onShowSavedLibrary={() => setShowSavedDrawer((v) => !v)}
           />
-          {projectCount === 0 && library.length === 0 && inProgress.length === 0 && (
-            <EmptyLibrary onNew={() => setView("input")} />
+          {(showSavedDrawer || inProgress.length > 0) && (
+            <div className="space-y-4 border-t border-border pt-5">
+              {inProgress.length > 0 && (
+                <InProgressJobs jobs={inProgress} onResume={resumeJob} onDiscard={discardJob} />
+              )}
+              {showSavedDrawer && (
+                <>
+                  <ProjectsSection
+                    contentTypes={["long_video", "short_reel", "ugc", "talking_object", "documentary", "product_promo"]}
+                    title="Your Saved Videos"
+                    cacheKey="videos"
+                    thumbnailAspect="landscape"
+                    showTypeFilter
+                    showStatusFilter
+                    hideEmptyState
+                    onCount={setProjectCount}
+                  />
+                  {projectCount === 0 && library.length === 0 && inProgress.length === 0 && (
+                    <EmptyLibrary onNew={() => setView("input")} />
+                  )}
+                  {thumbLibrary.length > 0 && (
+                    <ThumbnailLibrarySection items={thumbLibrary} onDelete={removeThumb} />
+                  )}
+                </>
+              )}
+            </div>
           )}
-          {thumbLibrary.length > 0 && (
-            <ThumbnailLibrarySection items={thumbLibrary} onDelete={removeThumb} />
-          )}
-        </>
+        </div>
       )}
 
       {(view === "input" || view === "processing" || view === "review" || view === "asset_review" || view === "result") && (

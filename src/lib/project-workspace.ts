@@ -19,12 +19,14 @@ export type ProjectMetadata = {
   archived?: boolean;
   production_mode?: "automatic" | "manual";
   provider_mode?: "native" | "hybrid" | "premium";
+  quality_strategy?: "economy" | "hybrid_pro" | "full_cinematic";
   ai_model?: string;
   narration_style?: string;
   voice_language?: string;
   draft_script?: string;
   reference_images?: Array<{ name: string; dataUrl: string }>;
   production_plan?: Record<string, unknown>;
+  documentary_state?: Record<string, unknown>;
   created_via?: "screen02" | "screen04_assistant" | "legacy";
   is_mock_draft?: boolean;
 };
