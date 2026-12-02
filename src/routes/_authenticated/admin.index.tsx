@@ -1,10 +1,12 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { SUPPORT_EMAIL } from "@/lib/constants";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccess } from "@/lib/access";
+import { adminAddCreditsFn, adminToggleRoleFn, adminCancelSubscriptionFn } from "@/lib/admin-actions.functions";
 import { confirmDialog } from "@/components/confirm-dialog";
 import { CREDIT_COSTS, CREDIT_GUIDE_INTRO, ASSET_CREDIT_COST } from "@/lib/credit-costs";
 import { Crown, Users, Layers, Zap, Plus, Shield, ShieldOff, Ban, Loader2, ChevronDown, ChevronRight, Coins, FileText, FileDown, Printer, Image as ImageIcon, Film, Video } from "lucide-react";
@@ -18,6 +20,9 @@ function AdminPanel() {
   const { data: access, isLoading } = useAccess();
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
+  const addCreditsServer = useServerFn(adminAddCreditsFn);
+  const toggleRoleServer = useServerFn(adminToggleRoleFn);
+  const cancelSubServer = useServerFn(adminCancelSubscriptionFn);
 
   const { data: users, refetch } = useQuery({
     queryKey: ["admin-users"],
@@ -54,29 +59,29 @@ function AdminPanel() {
     const n = raw ? parseInt(raw, 10) : NaN;
     if (!Number.isFinite(n) || n <= 0) return;
     setBusy(userId);
-    const { data: cur } = await supabase.from("profiles").select("user_credits").eq("id", userId).single();
-    const newBal = (cur?.user_credits ?? 0) + n;
-    const { error } = await supabase.from("profiles").update({ user_credits: newBal } as any).eq("id", userId);
-    setBusy(null);
-    if (error) return toast.error(error.message);
-    toast.success(`Added ${n} credits`);
-    refetch();
-    qc.invalidateQueries({ queryKey: ["access"] });
+    try {
+      await addCreditsServer({ data: { targetUserId: userId, amount: n, reason: "Admin dashboard credit grant" } });
+      toast.success(`Added ${n} credits`);
+      refetch();
+      qc.invalidateQueries({ queryKey: ["access"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not add credits");
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function toggleAdmin(userId: string, makeAdmin: boolean) {
     setBusy(userId);
-    const { error: pErr } = await supabase.from("profiles")
-      .update({ is_admin: makeAdmin, role: makeAdmin ? "admin" : "user" } as any).eq("id", userId);
-    if (pErr) { setBusy(null); return toast.error(pErr.message); }
-    if (makeAdmin) {
-      await (supabase.from("user_roles") as any).insert({ user_id: userId, role: "admin" });
-    } else {
-      await (supabase.from("user_roles") as any).delete().eq("user_id", userId).eq("role", "admin");
+    try {
+      await toggleRoleServer({ data: { targetUserId: userId, makeAdmin } });
+      toast.success(makeAdmin ? "User promoted to admin" : "Admin role removed");
+      refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not update admin role");
+    } finally {
+      setBusy(null);
     }
-    setBusy(null);
-    toast.success(makeAdmin ? "User promoted to admin" : "Admin role removed");
-    refetch();
   }
 
   async function deactivateSubscription(userId: string) {
@@ -88,12 +93,15 @@ function AdminPanel() {
     });
     if (!ok) return;
     setBusy(userId);
-    const { error } = await supabase.from("subscriptions")
-      .update({ status: "cancelled" } as any).eq("user_id", userId).eq("status", "active");
-    setBusy(null);
-    if (error) return toast.error(error.message);
-    toast.success("Subscription cancelled");
-    refetch();
+    try {
+      await cancelSubServer({ data: { targetUserId: userId } });
+      toast.success("Subscription cancelled");
+      refetch();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not cancel subscription");
+    } finally {
+      setBusy(null);
+    }
   }
 
   return (

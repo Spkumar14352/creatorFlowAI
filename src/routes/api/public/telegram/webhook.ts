@@ -7,9 +7,10 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({
     handlers: {
       POST: async ({ request }) => {
         const { getAgentSettings } = await import("@/lib/agents/core.server");
+        const { timingSafeSecretMatch } = await import("@/lib/route-auth.server");
         const s = await getAgentSettings();
         const given = request.headers.get("x-telegram-bot-api-secret-token") ?? "";
-        if (!s.telegram_webhook_secret || given !== s.telegram_webhook_secret) {
+        if (!timingSafeSecretMatch(given, s.telegram_webhook_secret)) {
           return new Response("unauthorized", { status: 401 });
         }
         const update = await request.json().catch(() => null);

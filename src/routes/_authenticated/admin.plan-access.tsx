@@ -4,14 +4,14 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Loader2, Lock, RotateCcw, Save } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAccess } from "@/lib/access";
 import { usePlanOverrides } from "@/lib/use-plan-access";
+import { adminSavePlanAccessFn } from "@/lib/admin-actions.functions";
 import {
   FEATURES,
-  PLAN_ACCESS_SETTINGS_KEY,
   TIERS,
   TIER_LABEL,
   type Tier,
@@ -28,6 +28,7 @@ function PlanAccessAdmin() {
   const qc = useQueryClient();
   const [draft, setDraft] = useState<TierOverrides>({});
   const [saving, setSaving] = useState(false);
+  const savePlanAccessServer = useServerFn(adminSavePlanAccessFn);
 
   useEffect(() => {
     if (saved) setDraft(saved);
@@ -40,22 +41,21 @@ function PlanAccessAdmin() {
 
   async function save() {
     setSaving(true);
-    // Store only values that differ from the defaults.
+    // Store only values that differ from the defaults via server-verified admin fn.
     const features: TierOverrides = {};
     for (const f of FEATURES) {
       const t = draft[f.id];
       if (t && t !== f.defaultTier) features[f.id] = t;
     }
-    const { error } = await supabase
-      .from("app_settings")
-      .upsert({ key: PLAN_ACCESS_SETTINGS_KEY, value: { features } }, { onConflict: "key" });
-    setSaving(false);
-    if (error) {
-      toast.error(error.message);
-      return;
+    try {
+      await savePlanAccessServer({ data: { features } });
+      toast.success("Plan access saved");
+      qc.invalidateQueries({ queryKey: ["plan-access-overrides"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save plan access");
+    } finally {
+      setSaving(false);
     }
-    toast.success("Plan access saved");
-    qc.invalidateQueries({ queryKey: ["plan-access-overrides"] });
   }
 
   const groups: Array<{ title: string; group: "page" | "model" }> = [

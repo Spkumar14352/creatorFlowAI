@@ -2,6 +2,7 @@
 // `requireSupabaseAuth` middleware; plain file routes don't go through that
 // chain, so they must verify the bearer token themselves. Without this the
 // media endpoints could be called by anyone and drain the provider API key.
+import { timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 export async function getUserIdFromRequest(request: Request): Promise<string | null> {
@@ -26,4 +27,13 @@ export function unauthorized(): Response {
     status: 401,
     headers: { "Content-Type": "application/json" },
   });
+}
+
+/** Constant-time string comparison for webhook & cron secrets (DEF-02 remediation). */
+export function timingSafeSecretMatch(given: string | null | undefined, expected: string | null | undefined): boolean {
+  if (!given || !expected) return false;
+  const a = Buffer.from(given, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }

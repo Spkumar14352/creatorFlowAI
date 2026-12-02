@@ -99,11 +99,31 @@ export const Route = createFileRoute("/api/generate-image")({
 
         const fullPrompt = `${opPrefix}${stylePrefix}${prompt}${negativeSuffix}${hintsLine}`;
 
-        // Collect all attached images (edit source + refs + style refs).
+        // Collect & validate attached images against SSRF/scheme injection (DEF-04 remediation).
         const allImages: string[] = [];
         if (image) allImages.push(image);
         if (referenceImages?.length) allImages.push(...referenceImages);
         if (styleImages?.length) allImages.push(...styleImages);
+        for (const imgUrl of allImages) {
+          const trimmed = imgUrl.trim();
+          if (trimmed.startsWith("data:image/")) continue;
+          try {
+            const parsed = new URL(trimmed);
+            const h = parsed.hostname.toLowerCase();
+            if (
+              parsed.protocol !== "https:" ||
+              h === "localhost" ||
+              h === "127.0.0.1" ||
+              h === "0.0.0.0" ||
+              h === "::1" ||
+              /^10\.|^192\.168\.|^169\.254\.|^172\.(1[6-9]|2\d|3[01])\./.test(h)
+            ) {
+              return json({ error: "Only public HTTPS or image data URLs are allowed for references." }, 400);
+            }
+          } catch {
+            return json({ error: "Invalid reference image URL." }, 400);
+          }
+        }
 
         const isEdit = allImages.length > 0 || (!!operation && operation !== "generate");
         if (isEdit && allImages.length === 0) {

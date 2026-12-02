@@ -96,3 +96,13 @@ The app runs independently on localhost & Vercel today; these lightweight build/
 1. **Razorpay Server Verification:** Configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` strictly in Vercel Server Environment Variables (never `VITE_*`). Client-submitted INR paise totals are always rejected against server catalog quotes (`buildAuthorizedRazorpayOrderQuote`), and duplicate browser + webhook confirmations share an idempotency order lock.
 2. **Database Hardening:** Apply `supabase/migrations/20261202000400_phase09_commercial_admin.sql` to staging/production Supabase only after owner review to activate `pricing_plan_proposals`, `provider_spending_limits`, `usage_metering_records`, and the append-only `admin_audit_logs` trigger (`prevent_audit_mutation`).
 3. **Spending Circuit Breaker:** Monitor Screen 25 (`/admin`) FinOps Unit Economics & Spending Ceilings (`$0.50/gen`, `$25/day`, `$250/mo` defaults) before enabling open user onboarding.
+
+---
+
+## 6. Phase 10 Vercel Deployment Runbook (Local CLI Without Requiring GitHub Push)
+1. Install / authenticate Vercel CLI locally (`npx vercel login`) and link your local project folder (`npx vercel link`) — **GitHub push is NOT required**.
+2. Configure environment variables separately per **Preview** and **Production** in Vercel -> Project Settings -> Environment Variables (see [`docs/creatorflowai-v2/ENVIRONMENT-VARIABLE-REGISTER.md`](./docs/creatorflowai-v2/ENVIRONMENT-VARIABLE-REGISTER.md)):
+   - Verify `PUBLISH_CRON_SECRET` (`>= 16` chars), `SUPABASE_SERVICE_ROLE_KEY`, `OPENROUTER_API_KEY`, `FAL_KEY`, and `RAZORPAY_*` are strictly Server-Only (never `VITE_`).
+   - Provision external [`RENDER_WORKER_DEPLOYMENT_PLAN.md`](./docs/creatorflowai-v2/RENDER-WORKER-DEPLOYMENT-PLAN.md) before setting `RENDER_WORKER_URL` & `RENDER_WORKER_TOKEN` in Production.
+3. Build locally (`npm run build`) -> verifies Nitro `.output/` (`5.04s`) before preview deploy (`npx vercel` for preview, `npx vercel --prod` ONLY after passing all Launch Gates in `LAUNCH-GATE-STATUS.md`).
+4. Note Vercel Serverless Constraints: Free/Hobby plans cap function duration more tightly than Pro; full multi-scene H.264 MP4 composition MUST run on an off-serverless `RENDER_WORKER_URL` container regardless of Vercel tier.
