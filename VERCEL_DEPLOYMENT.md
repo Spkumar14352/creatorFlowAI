@@ -89,3 +89,10 @@ The app runs independently on localhost & Vercel today; these lightweight build/
 2. `src/integrations/lovable/index.ts` & `@lovable.dev/cloud-auth-js` — only referenced by commented/unused `handleLovable` helper in `src/routes/auth.tsx`; direct Google + Email Supabase auth works natively without it.
 3. `src/lib/lovable-error-reporting.ts` — safe client no-op unless `window.__lovableEvents` is injected by Lovable preview hosting.
 4. Legacy fallback string `"lovable-gateway"` in job telemetry provider labels (routing itself uses `OPENROUTER_API_KEY` first).
+
+---
+
+## 5. Phase 09 Commercial & Admin Guardrails (Vercel Production Checklist)
+1. **Razorpay Server Verification:** Configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` strictly in Vercel Server Environment Variables (never `VITE_*`). Client-submitted INR paise totals are always rejected against server catalog quotes (`buildAuthorizedRazorpayOrderQuote`), and duplicate browser + webhook confirmations share an idempotency order lock.
+2. **Database Hardening:** Apply `supabase/migrations/20261202000400_phase09_commercial_admin.sql` to staging/production Supabase only after owner review to activate `pricing_plan_proposals`, `provider_spending_limits`, `usage_metering_records`, and the append-only `admin_audit_logs` trigger (`prevent_audit_mutation`).
+3. **Spending Circuit Breaker:** Monitor Screen 25 (`/admin`) FinOps Unit Economics & Spending Ceilings (`$0.50/gen`, `$25/day`, `$250/mo` defaults) before enabling open user onboarding.

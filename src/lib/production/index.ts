@@ -44,3 +44,8 @@ export * from "./export-center";
 export * from "./flow-publish";
 export * from "./analytics-engine";
 export * from "./phase08-workspace-store";
+// Phase 09 Commercial Systems, FinOps & Admin RBAC
+export * from "./commercial-systems";
+export * from "./finops-intelligence";
+export * from "./admin-governance";
+export * from "./phase09-workspace-store";

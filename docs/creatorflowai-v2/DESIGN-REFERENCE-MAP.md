@@ -15,4 +15,5 @@ Verified counts in `design-references/`: 25 numbered folders (`01`–`25`), 52 P
 | **20** | `20-Generation-Queue-and-Export-Center` | `Dark.png` (+ `supplementary`) | Derive | Derive | **Phase 08** | Truthful progress (or Indeterminate), verified exports only, off-Vercel worker notes |
 | **21** | `21-Approval-Center-and-Publishing-Studio` | `Dark.png` (+ `supplementary`) | Derive | Derive | **Phase 08** | Enforces exact-version hash lock, QA checklist, disconnected/expired states & mock accounts |
 | **22** | `22-Analytics` | `Dark.png` | `Light-Supplementary.png` | Derive | **Phase 08** | Explicit Sample Data fixture banner + Unavailable states; zero misleading deltas |
-| 24–25 | Billing & Settings | Various | Various | Derive | Phase 09 | Planned |
+| **24** | `24-Pricing-Credits-Billing-and-Settings` | `Dark.png` | `Light.png` | Derive | **Phase 09** | Sub-nav across Billing, Pricing, Invoices, Settings; Available vs Reserved vs Spendable wallet card; AI & spend limit preferences |
+| **25** | `25-Admin-Dashboard` | `Dark.png` | `Light.png` | Derive | **Phase 09** | FinOps Unit Economics, Read-Only Profit Simulator, Draft Pricing Proposals, Spend Circuit Breaker, 5-role RBAC & Audit Logs |

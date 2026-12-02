@@ -23,6 +23,7 @@ import { Route as AuthenticatedAdCreativesRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAgentsRouteImport } from './routes/_authenticated/agents'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
+import { Route as AuthenticatedApprovalsRouteImport } from './routes/_authenticated/approvals'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedAudioStudioRouteImport } from './routes/_authenticated/audio-studio'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
@@ -42,6 +43,7 @@ import { Route as AuthenticatedLinkedinPostsRouteImport } from './routes/_authen
 import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
 import { Route as AuthenticatedModelStudioRouteImport } from './routes/_authenticated/model-studio'
 import { Route as AuthenticatedPromoVideosRouteImport } from './routes/_authenticated/promo-videos'
+import { Route as AuthenticatedQueueRouteImport } from './routes/_authenticated/queue'
 import { Route as AuthenticatedRepurposeRouteImport } from './routes/_authenticated/repurpose'
 import { Route as AuthenticatedResearchRouteImport } from './routes/_authenticated/research'
 import { Route as AuthenticatedScriptEditorRouteImport } from './routes/_authenticated/script-editor'
@@ -158,6 +160,11 @@ const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedApprovalsRoute = AuthenticatedApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
@@ -260,6 +267,11 @@ const AuthenticatedPromoVideosRoute =
     path: '/promo-videos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedQueueRoute = AuthenticatedQueueRouteImport.update({
+  id: '/queue',
+  path: '/queue',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRepurposeRoute = AuthenticatedRepurposeRouteImport.update({
   id: '/repurpose',
   path: '/repurpose',
@@ -524,6 +536,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/agents': typeof AuthenticatedAgentsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
+  '/approvals': typeof AuthenticatedApprovalsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/audio-studio': typeof AuthenticatedAudioStudioRoute
   '/billing': typeof AuthenticatedBillingRoute
@@ -543,6 +556,7 @@ export interface FileRoutesByFullPath {
   '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/model-studio': typeof AuthenticatedModelStudioRoute
   '/promo-videos': typeof AuthenticatedPromoVideosRoute
+  '/queue': typeof AuthenticatedQueueRoute
   '/repurpose': typeof AuthenticatedRepurposeRoute
   '/research': typeof AuthenticatedResearchRoute
   '/script-editor': typeof AuthenticatedScriptEditorRoute
@@ -602,6 +616,7 @@ export interface FileRoutesByTo {
   '/ad-creatives': typeof AuthenticatedAdCreativesRoute
   '/agents': typeof AuthenticatedAgentsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
+  '/approvals': typeof AuthenticatedApprovalsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
   '/audio-studio': typeof AuthenticatedAudioStudioRoute
   '/billing': typeof AuthenticatedBillingRoute
@@ -620,6 +635,7 @@ export interface FileRoutesByTo {
   '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/model-studio': typeof AuthenticatedModelStudioRoute
   '/promo-videos': typeof AuthenticatedPromoVideosRoute
+  '/queue': typeof AuthenticatedQueueRoute
   '/repurpose': typeof AuthenticatedRepurposeRoute
   '/research': typeof AuthenticatedResearchRoute
   '/script-editor': typeof AuthenticatedScriptEditorRoute
@@ -682,6 +698,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/agents': typeof AuthenticatedAgentsRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
+  '/_authenticated/approvals': typeof AuthenticatedApprovalsRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/audio-studio': typeof AuthenticatedAudioStudioRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
@@ -701,6 +718,7 @@ export interface FileRoutesById {
   '/_authenticated/marketplace': typeof AuthenticatedMarketplaceRoute
   '/_authenticated/model-studio': typeof AuthenticatedModelStudioRoute
   '/_authenticated/promo-videos': typeof AuthenticatedPromoVideosRoute
+  '/_authenticated/queue': typeof AuthenticatedQueueRoute
   '/_authenticated/repurpose': typeof AuthenticatedRepurposeRoute
   '/_authenticated/research': typeof AuthenticatedResearchRoute
   '/_authenticated/script-editor': typeof AuthenticatedScriptEditorRoute
@@ -763,6 +781,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/agents'
     | '/analytics'
+    | '/approvals'
     | '/assistant'
     | '/audio-studio'
     | '/billing'
@@ -782,6 +801,7 @@ export interface FileRouteTypes {
     | '/marketplace'
     | '/model-studio'
     | '/promo-videos'
+    | '/queue'
     | '/repurpose'
     | '/research'
     | '/script-editor'
@@ -841,6 +861,7 @@ export interface FileRouteTypes {
     | '/ad-creatives'
     | '/agents'
     | '/analytics'
+    | '/approvals'
     | '/assistant'
     | '/audio-studio'
     | '/billing'
@@ -859,6 +880,7 @@ export interface FileRouteTypes {
     | '/marketplace'
     | '/model-studio'
     | '/promo-videos'
+    | '/queue'
     | '/repurpose'
     | '/research'
     | '/script-editor'
@@ -920,6 +942,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/agents'
     | '/_authenticated/analytics'
+    | '/_authenticated/approvals'
     | '/_authenticated/assistant'
     | '/_authenticated/audio-studio'
     | '/_authenticated/billing'
@@ -939,6 +962,7 @@ export interface FileRouteTypes {
     | '/_authenticated/marketplace'
     | '/_authenticated/model-studio'
     | '/_authenticated/promo-videos'
+    | '/_authenticated/queue'
     | '/_authenticated/repurpose'
     | '/_authenticated/research'
     | '/_authenticated/script-editor'
@@ -1110,6 +1134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnalyticsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/approvals': {
+      id: '/_authenticated/approvals'
+      path: '/approvals'
+      fullPath: '/approvals'
+      preLoaderRoute: typeof AuthenticatedApprovalsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/assistant': {
       id: '/_authenticated/assistant'
       path: '/assistant'
@@ -1241,6 +1272,13 @@ declare module '@tanstack/react-router' {
       path: '/promo-videos'
       fullPath: '/promo-videos'
       preLoaderRoute: typeof AuthenticatedPromoVideosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/queue': {
+      id: '/_authenticated/queue'
+      path: '/queue'
+      fullPath: '/queue'
+      preLoaderRoute: typeof AuthenticatedQueueRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/repurpose': {
@@ -1633,6 +1671,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedAgentsRoute: typeof AuthenticatedAgentsRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
+  AuthenticatedApprovalsRoute: typeof AuthenticatedApprovalsRoute
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedAudioStudioRoute: typeof AuthenticatedAudioStudioRoute
   AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
@@ -1652,6 +1691,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMarketplaceRoute: typeof AuthenticatedMarketplaceRoute
   AuthenticatedModelStudioRoute: typeof AuthenticatedModelStudioRoute
   AuthenticatedPromoVideosRoute: typeof AuthenticatedPromoVideosRoute
+  AuthenticatedQueueRoute: typeof AuthenticatedQueueRoute
   AuthenticatedRepurposeRoute: typeof AuthenticatedRepurposeRoute
   AuthenticatedResearchRoute: typeof AuthenticatedResearchRoute
   AuthenticatedScriptEditorRoute: typeof AuthenticatedScriptEditorRoute
@@ -1677,6 +1717,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedAgentsRoute: AuthenticatedAgentsRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
+  AuthenticatedApprovalsRoute: AuthenticatedApprovalsRoute,
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedAudioStudioRoute: AuthenticatedAudioStudioRoute,
   AuthenticatedBillingRoute: AuthenticatedBillingRoute,
@@ -1696,6 +1737,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMarketplaceRoute: AuthenticatedMarketplaceRoute,
   AuthenticatedModelStudioRoute: AuthenticatedModelStudioRoute,
   AuthenticatedPromoVideosRoute: AuthenticatedPromoVideosRoute,
+  AuthenticatedQueueRoute: AuthenticatedQueueRoute,
   AuthenticatedRepurposeRoute: AuthenticatedRepurposeRoute,
   AuthenticatedResearchRoute: AuthenticatedResearchRoute,
   AuthenticatedScriptEditorRoute: AuthenticatedScriptEditorRoute,

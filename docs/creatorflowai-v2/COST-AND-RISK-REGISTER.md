@@ -1,6 +1,6 @@
 # CreatorFlowAI V2 — Cost & Risk Register (Phase 06A Update)
 
-**Actual Spend Across Phases 01–07 + 06A:** **`INR 0 / $0`**
+**Actual Spend Across Phases 01–09:** **`INR 0 / $0`**
 
 | ID | Category | Severity | Phase 06A Status | Description & Mitigation |
 |---|---|---|---|---|
@@ -10,3 +10,5 @@
 | R-16 | Vercel Serverless FFmpeg Timeout | **Open for Prod Setup** | **Documented Strategy (`RENDER_WORKER_URL`)** | `evaluateApiFirstEngineAvailability` flags `FlowRender` as `"Configuration required"` on Vercel until dedicated `RENDER_WORKER_URL` & `RENDER_WORKER_TOKEN` are provisioned off-serverless. |
 | R-17 | Missing STT & Optional Discovery Keys | **Open (Truthful Status)** | **Documented** | `STT_PROVIDER`, `GEMINI_API_KEY` (direct), `PIXABAY_API_KEY`, and `YOUTUBE_API_KEY` are currently not configured in `.env.local`; engines honestly expose availability indicators instead of claiming live support. |
 | R-18 | Live Social OAuth / App Review | **Gated Safely (Mock Only)** | **Enforced in Phase 08** | Live YouTube/Meta/TikTok/X posting & analytics require official App Review & OAuth credentials; Phase 08 runs safely in mock mode (`0` live posts, `0` live DMs/comments) with duplicate-post idempotency & exact-hash approval locks. |
+| R-19 | Razorpay Tampering / Double Credit Grants | **Mitigated in Code** | **Enforced & Tested in Phase 09** | `buildAuthorizedRazorpayOrderQuote` rejects paise tampering (`amount_tampering_detected`); constant-time HMAC-SHA256 verification + `createPaymentReconciliationStore()` deduplicates browser callback + webhook replay on shared `orderId`. |
+| R-20 | Admin Privilege Escalation / Secret Leakage / Runaway AI Spend | **Mitigated in Code & SQL** | **Enforced & Tested in Phase 09** | 5 separated admin roles block self-escalation & unprivileged refunds; `redactSensitiveText` strips keys/tokens before audit logging; `prevent_audit_mutation()` enforces append-only `admin_audit_logs`; `checkSpendCircuitBreaker` enforces `$0.50/gen`, `$25/day`, `$250/mo` limits. |

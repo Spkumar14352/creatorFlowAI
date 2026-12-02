@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { createTelegramLinkCode } from "@/lib/agent-hq.functions";
 import { PLATFORMS, TONES, STYLES } from "@/lib/constants";
-import { Loader2, Download, Upload, Trash2, AlertTriangle } from "lucide-react";
+import { Loader2, Download, Upload, Trash2, AlertTriangle, Sliders, ShieldCheck } from "lucide-react";
 import { exportAll, importAll, clearAll, type LocalExportBundle } from "@/lib/local-store";
+import { readPhase09Workspace, savePhase09Workspace, type CustomerAiPreferences } from "@/lib/production";
 import JSZip from "jszip";
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
@@ -102,6 +103,8 @@ function SettingsPage() {
           {saving && <Loader2 className="w-4 h-4 animate-spin" />} Save changes
         </button>
       </form>
+
+      <AiSpendPreferencesCard />
 
       <DataAndCacheCard />
 
@@ -252,6 +255,110 @@ function download(blob: Blob, name: string) {
 }
 function slug(s: string) {
   return (s || "project").toLowerCase().replace(/[^\w]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function AiSpendPreferencesCard() {
+  const [prefs, setPrefs] = useState<CustomerAiPreferences>(() => readPhase09Workspace().aiPreferences);
+
+  const handleSavePrefs = () => {
+    const cur = readPhase09Workspace();
+    savePhase09Workspace({ ...cur, aiPreferences: prefs });
+    toast.success("AI production & spend preferences saved");
+  };
+
+  return (
+    <div className="glass rounded-2xl p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="font-semibold flex items-center gap-2">
+            <Sliders className="w-4 h-4 text-primary" /> AI Production & Spend Controls
+          </h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Set default API-First production routing, project credit caps, and notification safeguards.
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1 text-[11px] text-emerald-500 font-medium">
+          <ShieldCheck className="w-3.5 h-3.5" /> Cost-Controlled
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div>
+          <label className="text-muted-foreground block mb-1">Production Mode</label>
+          <select
+            value={prefs.defaultProductionMode}
+            onChange={(e) =>
+              setPrefs({ ...prefs, defaultProductionMode: e.target.value as CustomerAiPreferences["defaultProductionMode"] })
+            }
+            className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-xs"
+          >
+            <option value="smart_hybrid">Smart Hybrid (API-First Default)</option>
+            <option value="premium_api">Premium External API</option>
+            <option value="native">Native-First (When Enabled)</option>
+          </select>
+        </div>
+        <div>
+          <label className="text-muted-foreground block mb-1">Quality Strategy</label>
+          <select
+            value={prefs.defaultQualityStrategy}
+            onChange={(e) =>
+              setPrefs({ ...prefs, defaultQualityStrategy: e.target.value as CustomerAiPreferences["defaultQualityStrategy"] })
+            }
+            className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-xs"
+          >
+            <option value="economy">Economy (Lowest Cost / Cr)</option>
+            <option value="hybrid_pro">Hybrid Pro (Balanced)</option>
+            <option value="full_cinematic">Full Cinematic (Highest Fidelity)</option>
+          </select>
+        </div>
+        <div>
+          <label className="text-muted-foreground block mb-1">Per-Project Spend Cap (Credits)</label>
+          <input
+            type="number"
+            min={10}
+            value={prefs.projectSpendLimitCredits}
+            onChange={(e) => setPrefs({ ...prefs, projectSpendLimitCredits: Math.max(10, Number(e.target.value) || 10) })}
+            className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-xs"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-4 text-xs">
+        <label className="inline-flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={prefs.allowExternalPaidFallback}
+            onChange={(e) => setPrefs({ ...prefs, allowExternalPaidFallback: e.target.checked })}
+          />
+          <span>Allow external commercial API fallback</span>
+        </label>
+        <label className="inline-flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={prefs.notifyOnLowCredits}
+            onChange={(e) => setPrefs({ ...prefs, notifyOnLowCredits: e.target.checked })}
+          />
+          <span>Alert on low spendable credits</span>
+        </label>
+        <label className="inline-flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={prefs.notifyOnApprovalNeeded}
+            onChange={(e) => setPrefs({ ...prefs, notifyOnApprovalNeeded: e.target.checked })}
+          />
+          <span>Notify before publishing approvals</span>
+        </label>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleSavePrefs}
+        className="rounded-lg border border-border bg-secondary hover:bg-accent px-4 py-2 text-xs font-medium"
+      >
+        Save AI & Spend Preferences
+      </button>
+    </div>
+  );
 }
 
 function TelegramLinkCard() {

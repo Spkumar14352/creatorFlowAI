@@ -10,6 +10,7 @@ import { CREDIT_COSTS, CREDIT_GUIDE_INTRO, ASSET_CREDIT_COST } from "@/lib/credi
 import { Crown, Users, Layers, Zap, Plus, Shield, ShieldOff, Ban, Loader2, ChevronDown, ChevronRight, Coins, FileText, FileDown, Printer, Image as ImageIcon, Film, Video } from "lucide-react";
 import { promptDialog } from "@/components/prompt-dialog";
 import { AdminNativeRuntimePanel } from "@/components/admin/AdminNativeRuntimePanel";
+import { AdminCommercialControlSuite } from "@/components/admin/AdminCommercialControlSuite";
 
 export const Route = createFileRoute("/_authenticated/admin/")({ component: AdminPanel });
 
@@ -198,6 +199,11 @@ function AdminPanel() {
           </table>
         </div>
       </div>
+
+      <AdminCommercialControlSuite
+        liveSubscribers={users?.filter((u) => u.sub).length ?? 0}
+        liveProjects={users?.reduce((a, u) => a + u.projects, 0) ?? 0}
+      />
 
       <AdminNativeRuntimePanel />
     </div>

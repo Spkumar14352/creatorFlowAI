@@ -33,3 +33,13 @@ Apply only in a local Supabase instance or staging project after owner review. R
 - Adds `exact_approval_hash`, `timezone`, `scheduling_mode`, `idempotency_key` to `scheduled_posts`.
 - Creates RLS-enforced (`auth.uid() = user_id`) tables: `export_packages`, `publishing_jobs`, and `analytics_snapshots`.
 - Status: **Draft SQL only — never auto-applied to production**.
+
+## Phase 09 Additive Migration (Draft Only)
+- File: `supabase/migrations/20261202000400_phase09_commercial_admin.sql`
+- Reuses existing tables (`profiles`, `subscriptions`, `pricing_plans`, `credit_packs`, `credit_ledger`, `payments`, `user_roles`, `webhook_events`, `usage_history`).
+- Creates RLS-enforced (`public.is_admin(auth.uid())`) tables:
+  - `pricing_plan_proposals` (`pending_owner_approval` default — never auto-mutates `pricing_plans`)
+  - `provider_spending_limits` (per-generation, daily, monthly ceilings in `micro-USD`, plus `circuit_breaker_open`)
+  - `usage_metering_records` (integer `estimated_micro_usd` / `confirmed_micro_usd`, `reconciliation_status`)
+  - `admin_audit_logs` protected by append-only trigger `trg_admin_audit_append_only` (`prevent_audit_mutation()`) rejecting any `UPDATE` or `DELETE`.
+- Status: **Draft SQL only — never auto-applied to production**.

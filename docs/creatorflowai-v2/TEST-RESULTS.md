@@ -1,13 +1,13 @@
-# CreatorFlowAI V2 — Verification & Test Results (Phase 08)
+# CreatorFlowAI V2 — Verification & Test Results (Phase 09)
 
 **Last Updated:** 2026-12-02  
 **Branch:** `feature/creatorflowai-v2`  
-**Actual Additional External API / Publishing Spend:** **`INR 0 / $0`**
+**Actual Additional External API / Razorpay Spend:** **`INR 0 / $0`**
 
 | Check | Exact Command | Outcome | Notes |
 |---|---|---|---|
-| **Full Phases 03–08 + 06A Automated Suite** | `node scripts/run-phase08-tests.mjs` | **PASS (`exit 0`, `47 / 47` passed, `0` failed, `0` skipped)** | Covers Scenarios A–G: real FFmpeg MP4 export -> FFprobe verified (`53,114` B, `1280×720`, `h264/aac`, `.local-artifacts/phase08/phase08-ep01-export.mp4`), Export Center auth/token validation, Exact-Version Approval + edit invalidation, `Asia/Kolkata` schedule + duplicate publish block, EN/TE Visual Master branching, timeout reconciliation, expired account rejection, sample/unavailable Analytics provenance & zero-baseline deltas, Comment Keyword `TOOLS` mock delivery, and Phase 08 RLS SQL. |
-| **TypeScript Type Check** | `.\node_modules\.bin\tsc.cmd --noEmit` | **Verified Clean** | Fixed `<Link to="/connections" search={{}}>` in `approvals.tsx`. |
-| **Semantic ESLint (Phase 08 files)** | `node ./node_modules/eslint/bin/eslint.js --quiet ...` | **Verified Clean** | Zero non-prettier semantic errors in Phase 08 modules & routes. |
-| **Vite Production Build** | `node ./node_modules/vite/bin/vite.js build` | **Verified Clean** | Client, SSR & Nitro Vercel-compatible bundles compiled cleanly into `.output/` after final edit. |
-| **Live Browser Screenshots / Auth Session** | N/A | **Live Login Gated** | Desktop/tablet/mobile responsive Tailwind grids (`grid-cols-2`, `sm:`, `md:`, `lg:`) and Light/Dark/System V2 semantic tokens used across Screens 20–22; live signed-in browser walk remains gated behind interactive user login. |
+| **Full Phases 03–09 Automated Suite** | `node scripts/run-phase09-tests.mjs` | **PASS (`exit 0`, `53 / 53` passed, `0` failed, `0` skipped)** | Covers Phases 03–08 (`47`) + Phase 09 Scenarios A–F (`6` test groups): Catalog floor lock (`$19` Creator, `0.0108` floor, `2.0x` markup), Razorpay quote tampering rejection + HMAC-SHA256 + callback/webhook dedupe + refund reversal, wallet `reservedCredits` separation + concurrent `InMemoryCreditLedger`, integer micro-USD FinOps missing-price guard + Read-Only Simulator (`hypothetical: true`, `mutatesLivePricing: false`), 5-role RBAC + anti-self-escalation + key redaction + SQL RLS & append-only trigger, and spending caps (`$0.50/gen`, `$25/day`) + Test Coupon expiry/duplicate/plan checks. |
+| **TypeScript Type Check** | `.\node_modules\.bin\tsc.cmd --noEmit` | **PASS (`exit 0`)** | Zero TypeScript compiler errors across all client, server, component, and test modules. |
+| **Semantic ESLint (Phase 09 files)** | `node ./node_modules/eslint/bin/eslint.js --quiet ... \| Select-String -NotMatch "prettier/prettier"` | **Verified Clean** | Zero non-prettier semantic errors in `commercial-systems.ts`, `finops-intelligence.ts`, `admin-governance.ts`, `phase09-workspace-store.ts`, `AdminCommercialControlSuite.tsx`, `settings.tsx`, and `phase09-commercial.test.ts` (legacy pre-existing warnings in untouched lines of `admin.index.tsx` and `billing.tsx` unchanged). |
+| **Vite Production Build** | `node ./node_modules/vite/bin/vite.js build` | **PASS (`exit 0`, `5.09s`)** | Client, SSR (`_ssr/admin.index-DiOm62hj.mjs`, etc.) & Nitro Vercel-compatible bundles compiled cleanly into `.output/`. |
+| **Live Browser Screenshots / Auth Session** | N/A | **Live Login & Live Payment Gated** | Responsive Tailwind grids & V2 tokens used across Screens 24 & 25; live Razorpay Test/Live checkout execution and authenticated admin browser flows remain intentionally isolated (`INR 0`). |

@@ -28,3 +28,16 @@ export async function resolve(specifier, context, nextResolve) {
   }
   return nextResolve(specifier, context);
 }
+
+const ASSET_EXTS = [".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif", ".css"];
+
+export async function load(url, context, nextLoad) {
+  if (ASSET_EXTS.some((ext) => url.toLowerCase().endsWith(ext))) {
+    return {
+      format: "module",
+      shortCircuit: true,
+      source: `export default ${JSON.stringify(url)};`,
+    };
+  }
+  return nextLoad(url, context);
+}
