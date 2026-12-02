@@ -1,21 +1,15 @@
-# CreatorFlowAI V2 — Session Handoff (Phase 07)
+# CreatorFlowAI V2 — Session Handoff (Phase 06A API-First Strategy)
 
 **Last Updated:** 2026-12-02  
 **Branch:** `feature/creatorflowai-v2` (from `main` `a6d8969`)  
-**Completed Milestone:** **Phase 07 — Content Management, Virtual Vault, Series & Automation Studio, Workflows A–J, Comment Delivery & Screen 23 AI Agent Control Center** (stopping cleanly for owner review before Phase 08)
+**Completed Milestone:** **Phase 06A — API-First Production Strategy & Native-Ready Architecture**
 
-## Phase 07 Deliverables Created / Updated
-- **Database Additive Draft (`supabase/migrations/`):**
-  - `20261202000200_phase07_vault_series_automation.sql` (adds DAM/BrandKit columns + 8 RLS-protected Phase 07 tables)
-- **Production Engines (`src/lib/production/`):**
-  - `virtual-vault.ts`, `research-seo-engine.ts`, `media-library-manager.ts`, `templates-brand-manager.ts`, `human-approvals.ts`, `content-series-engine.ts`, `content-factory.ts`, `flow-automation-v2.ts`, `comment-automation.ts`, `agent-control-center.ts`, `notifications-store.ts`, `phase07-workspace-store.ts`, `index.ts`
-- **Routes, Navigation & Security (`src/`):**
-  - Updated `src/lib/hidden-features.ts` (`/marketplace` remains hidden; `/agents` unhidden behind preserved `PlanGate` Pro tier)
-  - Updated `src/components/app-shell.tsx` (`/series` active + `NotificationsMenu` wired to persistent ecosystem alerts)
-  - Upgraded Screen 16 `src/routes/_authenticated/research.tsx`, Screen 17 `library.tsx`, Screen 18 `templates.tsx` & `brand-kit.tsx`, Screen 19 `series.tsx`, Screen 23 `agents.tsx`
-- **Verification & Documentation:**
-  - `tests/phase07/phase07-ecosystem.test.ts` + `scripts/run-phase07-tests.mjs` (`39 / 39` passed)
-  - All 21 Phase 07 docs created/updated inside `docs/creatorflowai-v2/`
+## Summary of Phase 06A Adjustments
+1. **Deferred Local Heavyweight Models (`model-manager.ts` + `engine-router.ts`):** Marked `qwen2.5:1.5b`, `qwen2.5:7b`, `faster-whisper:small`, `indic-parler-tts`, `flux.1-schnell`, and `wan2.2-ti2v-5b` explicitly as **`Deferred — Future Native Infrastructure`** while keeping their adapters and contracts cleanly intact.
+2. **Audited Real Environment & Providers (`api-provider-audit.server.ts`, `api-first-strategy.ts`):**
+   - **Configured in `.env.local`:** Standalone `Supabase` (incl. `SUPABASE_SERVICE_ROLE_KEY`), `OpenRouter` (`OPENROUTER_API_KEY`), `fal.ai` (`FAL_KEY`), and `Razorpay` (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`).
+   - **Not Configured / Optional:** `PIXABAY_API_KEY`, `YOUTUBE_API_KEY`, `GEMINI_API_KEY` (Gemini runs via OpenRouter), `STT_PROVIDER` (auto-transcription unavailable; deterministic SRT/VTT/ASS editing works locally), and production-only `RENDER_WORKER_URL` / `RENDER_WORKER_TOKEN`.
+3. **Admin Visibility & Docs:** Wired provider & availability indicators into `AdminNativeRuntimePanel.tsx`, updated `.env.example`, `VERCEL_DEPLOYMENT.md`, created `API-FIRST-PRODUCTION-STRATEGY.md`, and updated all 10 tracker/architecture docs.
 
-## Next Milestone (Pending Owner Approval)
-- Review Phase 07 implementation, run local preview if desired (`http://localhost:8080`), verify any DB migrations in staging Supabase when `SUPABASE_SERVICE_ROLE_KEY` is configured in `.env.local`, and authorize Phase 08.
+## Next Step (Pending Owner Review)
+- Approve Phase 06A strategy alignment (and optionally authorize the ~$0.08–$0.15 live API smoke test or provision `RENDER_WORKER_URL` before Vercel production launch) and authorize Phase 08.

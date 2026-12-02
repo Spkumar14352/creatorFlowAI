@@ -19,6 +19,7 @@ const res = spawnSync(
     "tests/phase05/supabase-env-security.test.ts",
     "tests/phase06/phase06-native-engines.test.ts",
     "tests/phase06/phase06-ollama-real-inference.test.ts",
+    "tests/phase06/phase06a-api-first.test.ts",
     "tests/phase07/phase07-ecosystem.test.ts",
   ],
   { stdio: "inherit" },

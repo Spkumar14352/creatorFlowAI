@@ -1,8 +1,10 @@
-# CreatorFlowAI V2 — Remote Worker & Vercel Architecture Plan (§22)
+# CreatorFlowAI V2 — Remote Worker & Vercel Rendering Strategy (Phase 06A Update)
 
-1. **Web Hosting (Vercel):** Hosts Vite + TanStack Start SSR (`src/server.ts`), auth (`requireSupabaseAuth`), `PlanGate`, credit ledger (`reserve_credits` / `finalize_credits`), and enqueues async jobs into Postgres (`public.generation_jobs`). Never loads local AI models or calls developer `127.0.0.1`!
-2. **Database & Storage (Supabase):** Stores project records, durable job queue leases (`lease_owner`, `lease_expires_at`), and private signed media storage objects.
-3. **Separate Stateless Compute Workers:**
-   - **CPU Worker (Cloud Run / Fly.io):** Node + FFmpeg 9 + `faster-whisper` small int8 for `FlowRender`, `FlowAudio`, and CPU STT.
-   - **GPU Worker (L4 24GB / A100 40GB):** Python worker running verified Apache 2.0 weights (`Qwen2.5-7B/14B`, `Indic Parler-TTS`, `FLUX.1-schnell`, `Wan2.2`) polling jobs via authenticated outbound HTTPS worker requests (`assertSafeRemoteWorkerConfig` bearer token >=16 chars).
-4. **Phase 06 Provisioning Status:** Architecture & contracts built; **0 remote cloud workers provisioned (`INR 0` spend)**.
+1. **Vercel Web Runtime (`src/server.ts` + API Routes):**
+   - Runs authentication (`requireSupabaseAuth`), `PlanGate`, cost estimation, credit reservation (`reserve_credits`), synchronous short API calls (`OpenRouter`, `fal.ai` image/TTS submit), and async polling (`/api/video-clip-status`).
+   - Does **NOT** bundle AI weights or call developer `127.0.0.1` addresses.
+2. **Video Rendering Offload Strategy (`RENDER_WORKER_URL` + `RENDER_WORKER_TOKEN`):**
+   - Because Vercel serverless functions have execution time and ephemeral disk ceilings unsuitable for multi-scene 1080p H.264/AAC FFmpeg composition (`FlowRender` / `/api/transcode-video`), production deployments require an isolated HTTP container/worker (e.g., Cloud Run / Fly.io / VPS running FFmpeg 9.0 + `libass`) authenticated by bearer token (`>=16` chars).
+   - Local development continues using local CPU FFmpeg 9.0 seamlessly (`Native processing available`).
+3. **Future GPU Inference Workers:**
+   - Reserved strictly for post-API-first scaling (`Qwen 2.5 7B`, `Indic Parler-TTS`, `FLUX.1-schnell`, `Wan 2.2`); **0 paid remote servers provisioned in Phase 06A (`INR 0` spend)**.

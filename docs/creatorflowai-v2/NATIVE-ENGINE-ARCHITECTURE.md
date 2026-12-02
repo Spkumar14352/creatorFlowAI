@@ -1,13 +1,7 @@
-# CreatorFlowAI V2 — Native Engine Architecture (Phase 06 Update)
+# CreatorFlowAI V2 — Native & API-First Engine Architecture (Phase 06A)
 
-Updated unified architecture across all Phase 03–06 modules in `src/lib/production/`:
-
-1. **Hardware & Registry Layer:** `hardware-profiler.server.ts`, `model-manager.ts`, `engine-registry.ts`, `native-runtime.functions.ts`
-2. **Router & FinOps Layer:** `engine-router.ts` (`routeWithRuntimeTelemetry` + commercial license guard), `cost-estimator.ts`, `benchmark-cost.ts`, `credit-integrity.ts`
-3. **Controlled Execution Layer:** `native-worker.server.ts`, `workers/native-worker.mjs`, `workers/python-ai-worker/worker.py`, `job-queue.ts`, `workflow-orchestrator.ts`
-4. **Native Engine Adapters:**
-   - Language & Research: `flow-writer-ollama.server.ts`, `flow-translate.ts` / `.server.ts`, `flow-research.ts`
-   - Audio & Subtitles: `flow-voice.ts`, `flow-audio.server.ts`, `flow-subtitle.ts`, `flow-subtitle-stt.server.ts`
-   - Visuals & Video: `flow-image.ts`, `flow-character.ts`, `flow-motion.ts`, `flow-editor.ts`, `flow-render.server.ts`, `flow-graphics.ts`
-
-For per-engine details see dedicated docs (`FLOWWRITER-ARCHITECTURE.md` through `FLOWMOTION-ARCHITECTURE.md`) and `ENGINE-CAPABILITY-MATRIX.md`.
+1. **API-First Strategy Layer:** `src/lib/production/api-first-strategy.ts`, `src/lib/production/api-provider-audit.server.ts`
+2. **Router & FinOps Layer:** `src/lib/production/engine-router.ts` (preserves `native`, `smart_hybrid`, `premium_api` modes; blocks unauthorized paid fallback; enforces `deferred_native` protection), `cost-estimator.ts`, `credit-integrity.ts`, `benchmark-cost.ts`
+3. **Model & License Governance:** `src/lib/production/model-manager.ts` marks all 6 heavy open-weight models cleanly as `"Deferred — Future Native Infrastructure"` while preserving `checkModelLicensePermission`.
+4. **Deterministic Engines (Active Without External AI):** `flow-editor.ts`, `flow-render.server.ts`, `flow-audio.server.ts`, `flow-subtitle.ts`, `flow-graphics.ts`, `flow-automation-v2.ts`, `content-series-engine.ts`.
+5. **External API Production Adapters:** OpenRouter (`ai-provider.ts`), fal.ai (`fal.server.ts`, `/api/generate-image`, `/api/generate-video-clip`, `/api/tts`), optional Pixabay & YouTube Research.

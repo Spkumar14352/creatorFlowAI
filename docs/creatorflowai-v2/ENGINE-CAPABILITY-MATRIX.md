@@ -1,17 +1,19 @@
-# CreatorFlowAI V2 — Native Engine Capability Matrix (Separate Verification States)
+# CreatorFlowAI V2 — Engine Capability & Availability Matrix (Phase 06A)
 
-| Engine | Adapter Implemented | Mock Tested | Runtime Installed | Model Installed | Actual Inference Verified | Output Quality Reviewed | Benchmark Completed | Production Ready |
-|---|---|---|---|---|---|---|---|---|
-| `FlowWriter` | Yes (`flow-writer-ollama.server.ts`) | Yes | Yes (`ollama 0.40.18`) | Only `qwen2.5:3b` (`license_restricted`) | **Blocked** (Host `CPU_REPACK` OOM / `C:` full) | Pending | Latency error telemetry captured | **No** |
-| `FlowTranslate` | Yes (`flow-translate.ts` + `.server.ts`) | Yes (glossary/citations/review) | Yes (shares Ollama) | `qwen2.5:3b` (`license_restricted`) | **Blocked** (Host `CPU_REPACK` OOM) | Pending | Pending | **No** |
-| `FlowResearch` | Yes (`flow-research.ts`) | Yes (provenance-tagged) | Yes (deterministic + Ollama optional) | Offline organizer active | Deterministic verified; LLM pending | Verified deterministic | N/A | Beta (offline organizer) |
-| `FlowVoice` | Yes (`flow-voice.ts`) | Yes (segmentation + consent guard) | **No** (CUDA/Parler absent) | **No** | **Blocked (`requires_hardware`)** | Pending | Pending | **No** |
-| `FlowSubtitle` (STT) | Yes (`flow-subtitle-stt.server.ts`) | Yes (WER/CER + FFmpeg extract) | **No** (`faster_whisper` absent) | **No** | **Blocked (`runtime_not_installed`)** | Phase 05 SRT/VTT/ASS verified | Pending | Deterministic Yes; STT **No** |
-| `FlowImage` | Yes (`flow-image.ts`) | Yes (allowlist/VRAM gate) | **No** (ComfyUI offline) | **No** | **Blocked (`requires_hardware`)** | Pending | Pending | **No** |
-| `FlowCharacter` | Yes (`flow-character.ts`) | Yes (multi-angle plan, no fake %) | **No** (`FlowImage` dep) | **No** | **Blocked (`requires_hardware`)** | Pending | Pending | **No** |
-| `FlowMotion` | Yes (`flow-motion.ts`) | Yes (Economy fallback explicit) | **No** (Wan 2.2 needs 24GB VRAM) | **No** | **Blocked (`requires_hardware`)** | Pending | Pending | **No** |
-| `FlowEditor` | Yes (`flow-editor.ts`) | Yes | Yes (TS/Node) | N/A | **Verified (Phase 05 & Artifact H)** | Yes | Yes | **Yes** |
-| `FlowRender` | Yes (`flow-render.server.ts`) | N/A | Yes (`FFmpeg 9.0`) | Built-in CPU | **Verified (Artifact H `77,888` B MP4)** | Yes (`ffprobe` H.264/AAC) | Yes (`~2.9s`) | **Yes** |
-| `FlowAudio` | Yes (`flow-audio.server.ts`) | Yes | Yes (`FFmpeg 9.0` + WAV) | Built-in CPU | **Verified (`pcm_s16le` + MP3)** | Yes | Yes | **Yes** |
-| `FlowThumbnail` | Yes (`flow-graphics.ts`) | Yes | Yes (SVG/Canvas/FFmpeg) | Built-in CPU | **Verified (Phase 05 Artifact C)** | Yes | Yes | **Yes** |
-| `FlowCarousel` | Yes (`flow-graphics.ts`) | Yes | Yes (`jsPDF`/`JSZip`/FFmpeg) | Built-in CPU | **Verified (Phase 05 Artifact D)** | Yes | Yes | **Yes** |
+| Logical Engine | Role | Phase 06A Availability Indicator | Active Provider / Runtime | EN / TE / HI | Deferred Future Native Target |
+|---|---|---|---|---|---|
+| `FlowWriter` | AI Inference | **Available through configured API** (`OPENROUTER_API_KEY`) | OpenRouter (`google/gemini-2.5-flash`) | EN, TE, HI | `ollama:qwen2.5:1.5b` / `7b` |
+| `FlowResearch` | AI Inference + Local Notes | **Available through configured API** + Native organizer (`YOUTUBE_API_KEY` optional) | OpenRouter + `flow-research.ts` | EN, TE, HI | `ollama:qwen2.5:1.5b` |
+| `FlowTranslate` | AI Inference | **Available through configured API** (`OPENROUTER_API_KEY`) | OpenRouter + glossary guard | EN, TE, HI | `ollama:qwen2.5:7b` |
+| `FlowImage` | AI Inference + Local Crops | **Available through configured API** (`FAL_KEY`) | fal.ai (`flux/schnell`, `nano-banana`) + Canvas edits | EN prompts; TE/HI text overlays | `bfl:flux.1-schnell` |
+| `FlowMotion` | AI Inference | **Available through configured API** (`FAL_KEY`) | fal.ai (`Seedance 2.0/2.5`) | EN visual prompts | `wan-ai:wan2.2-ti2v-5b` |
+| `FlowCharacter` | AI Reference Generation | **Available through configured API** (`FAL_KEY`) | fal.ai `nano-banana/edit` reference arrays | Identity EN descriptions | Future PuLID / IP-Adapter |
+| `FlowVoice` | AI TTS Inference | **Available through configured API** (`FAL_KEY`) | fal.ai ElevenLabs Turbo v2.5 & Eleven v3 | EN (`v2.5`), TE/HI (`eleven-v3`) | `ai4bharat:indic-parler-tts` |
+| `FlowSubtitle` | Deterministic Editor + Optional STT | **Native processing available** (Editor); **Configuration required** (Auto-STT) | `flow-subtitle.ts` + FFmpeg burn-in (`STT_PROVIDER` unset) | EN, TE, HI Unicode verified | `faster-whisper:small` |
+| `FlowEditor` | Deterministic Editing | **Native processing available** | TypeScript timeline engine (`INR 0`) | Agnostic | Deterministic |
+| `FlowRender` | Deterministic Composition | **Native processing available** (Local Dev) / **Configuration required** on Vercel (`RENDER_WORKER_URL`) | FFmpeg 9.0 CPU (`flow-render.server.ts`) | EN, TE, HI muxing/subtitles | Remote CPU Render Worker |
+| `FlowAudio` | Deterministic Audio | **Native processing available** | PCM WAV + FFmpeg mixing (`INR 0`) | Agnostic | Deterministic |
+| `FlowThumbnail` | Deterministic Graphics | **Native processing available** | SVG/Canvas compositor (`INR 0`) | EN, TE, HI Unicode | Deterministic |
+| `FlowCarousel` | Deterministic Graphics | **Native processing available** | Multi-slide PNG/PDF/ZIP (`INR 0`) | EN, TE, HI Unicode | Deterministic |
+| `FlowAutomation` | DAG & Series Orchestration | **Native processing available** | `flow-automation-v2.ts` + Workflows A–J (`INR 0`) | EN, TE, HI | Deterministic |
+| `FlowPublish` | Approval-Locked Distribution | **Configuration required** (`CRON_SECRET` + channel OAuth) | `social-publish.server.ts` / Mock Publish Kit | EN, TE, HI | Deterministic |

@@ -416,6 +416,34 @@ export function routeWithRuntimeTelemetry(
         };
       }
 
+      if (managed.lifecycleState === "deferred_native" && req.productionMode === "native") {
+        const deferMsg = `${managed.officialName} is status "Deferred — Future Native Infrastructure" (API-first production strategy active). Use configured APIs via Smart Hybrid or Premium API mode.`;
+        const decision: RouteEngineDecision = {
+          ok: false,
+          error: {
+            code: managed.minVramGb > 0 ? "hardware_insufficient" : "unauthorized_fallback",
+            message: deferMsg,
+            retryable: false,
+            provider: managed.publisher,
+          },
+          alternatives: [],
+        };
+        return {
+          decision,
+          audit: {
+            timestamp: now,
+            capability: req.capability,
+            modeRequested: req.productionMode,
+            selectedEngineId: null,
+            selectedModelId: managed.id,
+            licensePermitted: true,
+            selectionReason: deferMsg,
+            alternatives: [],
+            estimatedExternalCredits: 0,
+          },
+        };
+      }
+
       if (managed.minRamGb > runtimeEnv.freeRamGb && managed.lifecycleState !== "ready") {
         // Warn when available RAM is below model minimum
         const ramMsg = `Insufficient free RAM (${runtimeEnv.freeRamGb.toFixed(1)} GB free < ${managed.minRamGb} GB required for ${managed.officialName}).`;

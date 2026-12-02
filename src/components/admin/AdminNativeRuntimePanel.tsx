@@ -92,6 +92,37 @@ export function AdminNativeRuntimePanel() {
         </div>
       </div>
 
+      {/* API-First Provider Audit & Engine Availability (No Secrets Exposed) */}
+      {d.engineAvailability && (
+        <div className="space-y-2">
+          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            API-First Production Engine Availability &amp; Providers
+          </h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+            {d.engineAvailability.map((eng) => (
+              <div key={eng.logicalEngineId} className="rounded-lg border border-border/60 p-3 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold">{eng.logicalEngineName}</span>
+                  <Badge
+                    variant={
+                      eng.indicator === "Available through configured API" || eng.indicator === "Native processing available"
+                        ? "default"
+                        : "secondary"
+                    }
+                  >
+                    {eng.indicator}
+                  </Badge>
+                </div>
+                <div className="text-[11px] text-muted-foreground">
+                  {eng.apiFirstProvider ? `Provider: ${eng.apiFirstProvider}` : "Deterministic Local/Browser"}
+                </div>
+                <div className="text-[11px] text-muted-foreground">{eng.details}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Model License & Readiness Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
@@ -124,7 +155,11 @@ export function AdminNativeRuntimePanel() {
                   {m.weightSizeGb} GB · {m.minVramGb} GB VRAM
                 </td>
                 <td className="py-2">
-                  <Badge variant="secondary">{m.lifecycleState}</Badge>
+                  <Badge variant="secondary">
+                    {m.lifecycleState === "deferred_native"
+                      ? "Deferred — Future Native Infrastructure"
+                      : m.lifecycleState}
+                  </Badge>
                 </td>
               </tr>
             ))}

@@ -26,9 +26,17 @@ export const getAdminNativeRuntimeStatusFn = createServerFn({ method: "GET" })
       "./hardware-profiler.server"
     );
     const { defaultNativeWorkerPool } = await import("./native-worker.server");
+    const { auditExistingAiProviders } = await import("./api-provider-audit.server");
+    const { evaluateApiFirstEngineAvailability } = await import("./api-first-strategy");
 
     const snap = await detectLocalHardwareSnapshot();
     const matrix = buildHardwareCompatibilityMatrix(snap);
+    const providerAudit = auditExistingAiProviders();
+    const engineAvailability = evaluateApiFirstEngineAvailability({
+      envPresent: providerAudit.envPresent,
+      ffmpegAvailable: snap.runtimes.ffmpegAvailable,
+      isVercelRuntime: Boolean(process.env.VERCEL),
+    });
 
     const installedTags = new Set(snap.runtimes.ollamaModels.map((m) => `ollama:${m.name}`));
     const models = MANAGED_MODEL_REGISTRY.map((m) => ({
@@ -97,6 +105,8 @@ export const getAdminNativeRuntimeStatusFn = createServerFn({ method: "GET" })
       models,
       compatibilityMatrix: matrix,
       installationProposals: listInstallationProposals(),
+      providerAudit,
+      engineAvailability,
       costComparisons: [
         compareWorkloadEconomics({
           workload: "FFmpeg 720p Render (6s composition)",

@@ -1,19 +1,18 @@
-# CreatorFlowAI V2 — External Provider Integration Map
+# CreatorFlowAI V2 — External Provider Integration Map (Phase 06A Audit)
 
-## 1. Preserved Existing Commercial Integrations (All Server-Side Only)
+**Last Audited:** 2026-12-02 (Key presence inspected via env names only; **0 secret values exposed**)
 
-| Provider | Env Key(s) | Existing File(s) | Capabilities Wrapped | Phase 03 Router Wrapper | Local `.env` State |
-|---|---|---|---|---|---|
-| **OpenRouter** | `OPENROUTER_API_KEY` | `src/lib/ai-provider.ts`, `src/lib/ai-gateway.server.ts` | Text generation, scripts, SEO, research, translation (`google/gemini-2.5-flash` mapped default) | `external-openrouter` (`requires_configuration`) | **Not set locally** (`INR 0` spend enforced) |
-| **Lovable Gateway** | `LOVABLE_API_KEY` | `src/lib/ai-provider.ts` | Fallback gateway when hosted on Lovable Cloud | Fallback inside `ai-provider.ts` | **Not set locally** |
-| **fal.ai (Images)** | `FAL_KEY` | `src/lib/fal.server.ts`, `src/routes/api/generate-image.ts` | `flux/schnell`, `flux/dev`, `nano-banana` (`image_generation`, `image_editing`, `bg_remove`, `generative_fill`) | `external-fal-image` | **Not set locally** |
-| **fal.ai (Video)** | `FAL_KEY` | `src/lib/fal.server.ts`, `src/routes/api/generate-video-clip.ts`, `src/lib/model-catalog.ts` | `seedance-2.0`, `seedance-2.5` (`video_generation`, Beta) | `external-fal-video` | **Not set locally** |
-| **fal.ai (ElevenLabs TTS)** | `FAL_KEY` | `src/lib/fal.server.ts`, `src/routes/api/tts.ts`, `src/lib/model-catalog.ts` | `elevenlabs/tts/turbo-v2.5`, `elevenlabs/tts/eleven-v3` (EN/TE/HI priority) | `external-fal-voice` | **Not set locally** |
-| **YouTube Data API** | `YOUTUBE_API_KEY` | `src/lib/youtube-research.server.ts` | Research metrics & trending lookup (optional) | Wrapped via `flow-research` metadata | **Not set locally** |
-| **Pixabay Stock Media** | `PIXABAY_API_KEY` | `src/lib/stock-media.functions.ts` | Free stock photos & video clips (`0` credits) | Preserved in Asset Library | Optional |
-| **FFmpeg Local Binary** | `FFMPEG_PATH` / `PATH` / `ffmpeg-static` | `src/lib/transcode.server.ts`, `src/lib/production/flow-render.server.ts` | H.264/AAC MP4 transcoding & local composition | `flow-render` (**Verified locally**) | **Installed & Verified** |
-
-## 2. Safeguards Preserved
-- No ChatGPT Plus or Google AI personal consumer subscriptions are assumed to include API quotas.
-- `ai-provider.ts`, `fal.server.ts`, and `providers/registry.server.ts` keep all API keys strictly server-side.
-- `MockEngineAdapter` handles Phase 03 offline verification with `INR 0` additional API expenditure.
+## 1. Audited Providers & Actual Environment Status
+| Provider | Adapter(s) | Required / Optional Env Keys | Local `.env.local` State | Supported Models | Supported Operations & Languages | Billing Unit & Verified Pricing Source | Rate Limits, Errors, Cancel & Validation |
+|---|---|---|---|---|---|---|---|
+| **OpenRouter** | `src/lib/ai-provider.ts`, `src/lib/ai-gateway.server.ts` | `OPENROUTER_API_KEY` (Required), `AI_MODEL_MAP` (Optional) | **Configured** | `google/gemini-2.5-flash` (maps `openai/gpt-5.5` by default) | Scriptwriting, SEO, Publish Kit, Research JSON, Translation (`EN`, `TE`, `HI`) | `input_tokens / output_tokens` (`credit-costs.ts` + OpenRouter pricing) | Abort/60s timeout; Zod & JSON schema validation |
+| **fal.ai (Images)** | `src/lib/fal.server.ts`, `src/routes/api/generate-image.ts` | `FAL_KEY` (Required) | **Configured** | `flux/schnell`, `nano-banana`, `nano-banana/edit`, `flux-2-pro`, `recraft/v4` | Image generation, edit, bg removal, inpaint, character refs (`EN` prompts) | `image` (`src/lib/model-catalog.ts` & `credit-costs.ts`) | Http status check, credit refund on failure |
+| **fal.ai (Video Clips)** | `src/lib/fal.server.ts`, `src/routes/api/generate-video-clip.ts`, `/api/video-clip-status` | `FAL_KEY` (Required) | **Configured** | `seedance-2.0-fast`, `seedance-2.0`, `seedance-2.5`, `kling-video v3`, `veo3.1` | Image-to-video motion clips (`5–10s`, 720p) | `video_second` (`model-catalog.ts`, `motion-clips.ts`) | Async queue + status poll; reserves/refunds credits |
+| **fal.ai (ElevenLabs TTS)** | `src/lib/fal.server.ts`, `src/routes/api/tts.ts`, `src/lib/tts-client.ts` | `FAL_KEY` (Required) | **Configured** | `elevenlabs/tts/turbo-v2.5` (32 langs incl EN), `eleven-v3` (TE/HI) | Voiceover TTS (`EN`, `TE`, `HI`) | `audio_char` (`tts-pricing.ts`) | Client queue max 3 concurrent + 3 retries (`429/5xx`) |
+| **Google Gemini Direct** | None directly — routed via OpenRouter | `GEMINI_API_KEY` (Optional) | **Not configured** | N/A directly (use `google/gemini-2.5-flash` via OpenRouter) | Covered by OpenRouter | `input_tokens / output_tokens` | N/A |
+| **Pixabay Stock** | `src/lib/stock-media.server.ts` | `PIXABAY_API_KEY` (Optional) | **Not configured** | Pixabay Photo/Video API | Royalty-free stock search & storage copy (`0` credits) | `flat_action` (`0` user credits) | 30 searches/min, 60 imports/hr, host & size guard |
+| **YouTube Data API v3** | `src/lib/youtube-research.server.ts` | `YOUTUBE_API_KEY` (Optional) | **Not configured** | `search.list` + `videos.list` | Live video metrics for Research Engine (`EN`, `TE`, `HI` script detection) | ~100 units/run (10k/day free tier) | 8s timeout; degrades cleanly to `null` |
+| **Dedicated STT API** | `src/lib/providers/registry.server.ts` | `STT_PROVIDER` (Optional) | **Not configured** | None wired (`faster-whisper:small` deferred) | Manual SRT/VTT/ASS editing native; auto-STT unavailable | Unknown (`unavailable`) | N/A |
+| **Supabase Backend** | `client.ts`, `client.server.ts`, `auth-middleware.ts` | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | **Configured (Standalone)** | Postgres + Auth + Storage + RPC | Auth, RLS tables, `reserve_credits`/`finalize_credits` | Supabase plan | Strictly server-side `service_role` |
+| **Razorpay** | `razorpay*.server.ts` | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | **Configured** | Orders, Autopay & Webhooks | Subscription & credit pack checkout | Razorpay fees | Webhook HMAC SHA-256 verification |
+| **FFmpeg / Worker** | `flow-render.server.ts`, `transcode.server.ts` | Local binary / `RENDER_WORKER_URL` (Prod) | **FFmpeg local ready; Prod worker unset** | FFmpeg 9.0 + libass/libx264 | Deterministic local MP4 composition; prod offload needed | `render_job` | FFprobe stream/non-zero size check |

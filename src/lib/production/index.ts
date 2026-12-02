@@ -38,3 +38,4 @@ export * from "./comment-automation";
 export * from "./agent-control-center";
 export * from "./notifications-store";
 export * from "./phase07-workspace-store";
+export * from "./api-first-strategy";

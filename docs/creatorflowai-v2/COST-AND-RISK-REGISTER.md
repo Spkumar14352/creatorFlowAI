@@ -1,12 +1,11 @@
-# CreatorFlowAI V2 — Cost & Risk Register (Phase 07 Update)
+# CreatorFlowAI V2 — Cost & Risk Register (Phase 06A Update)
 
-**Actual Spend Across Phases 01–07:** **`INR 0 / $0`**
+**Actual Spend Across Phases 01–07 + 06A:** **`INR 0 / $0`**
 
-| ID | Category | Severity | Phase 07 Status | Description & Mitigation |
+| ID | Category | Severity | Phase 06A Status | Description & Mitigation |
 |---|---|---|---|---|
-| R-08 | Host Storage / Memory | **Local Blocker (Open)** | **Mitigated via sequential builds** | `C:` has `0–0.25 GiB` free; avoid parallel builds and write test artifacts only to `D:`. |
-| R-11 | Supabase Env | **Key Needed Locally** | **Additive Draft Ready** | `SUPABASE_SERVICE_ROLE_KEY` remains absent locally; Phase 07 migration (`20261202000200_phase07_vault_series_automation.sql`) is RLS-enforced draft only. |
-| R-12 | Virtual Vault SSRF / Repo Exec | **Mitigated in Code** | **Enforced & Tested** | `assertSafeExternalMediaUrl` blocks internal/metadata IPs; GitHub URLs inspect metadata only (`clonedLocally: false`, `executedLocally: false`); `sanitizeExternalVaultText` strips prompt injection. |
-| R-13 | Series Automation Overspend / Stale Publish | **Mitigated in Code** | **Enforced & Tested** | Server-style credit ceilings auto-pause series (`paused_budget`); Human Approval Center invalidates stale approvals (`invalidated_by_edit`) whenever scripts/renders change. |
-| R-14 | Comment DM Policy / Spam | **Mitigated in Code** | **Mock Sandbox (`0` external calls)** | Idempotency keys, hourly rate limits, cooldowns, opt-outs, and YouTube `public_reply_only` capability guard strictly enforced. |
-| R-15 | AI Agent Privilege Escalation | **Mitigated in Code** | **Enforced & Tested** | `FORBIDDEN_AGENT_PRIVILEGES` blocks `service_role`, `self_approve_publish`, `bypass_plan_gate`, `direct_billing_write`, `arbitrary_shell_exec`. |
+| R-08 | Host Storage / Memory | **Mitigated via Deferral** | **Deferred — Future Native Infrastructure** | All 6 local open-weight models deferred per Owner Decision; zero large weights installed locally. |
+| R-11 | Supabase Env | **Resolved Locally** | **Verified Standalone Supabase** | `SUPABASE_SERVICE_ROLE_KEY`, `OPENROUTER_API_KEY`, `FAL_KEY`, and `RAZORPAY_*` keys now present in gitignored `.env.local` (still ensure all server keys are added to Vercel Project Settings). |
+| R-12–R-15 | Vault SSRF, Series Budget Caps, Comment Automations, Agent Least Privilege | **Mitigated in Code** | **Enforced & Tested** | Enforced via Phase 07 suites (`tests/phase07/phase07-ecosystem.test.ts`). |
+| R-16 | Vercel Serverless FFmpeg Timeout | **Open for Prod Setup** | **Documented Strategy (`RENDER_WORKER_URL`)** | `evaluateApiFirstEngineAvailability` flags `FlowRender` as `"Configuration required"` on Vercel until dedicated `RENDER_WORKER_URL` & `RENDER_WORKER_TOKEN` are provisioned off-serverless. |
+| R-17 | Missing STT & Optional Discovery Keys | **Open (Truthful Status)** | **Documented** | `STT_PROVIDER`, `GEMINI_API_KEY` (direct), `PIXABAY_API_KEY`, and `YOUTUBE_API_KEY` are currently not configured in `.env.local`; engines honestly expose availability indicators instead of claiming live support. |

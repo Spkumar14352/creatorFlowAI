@@ -14,6 +14,7 @@ import type { EngineCategory } from "./contracts";
 
 export type ModelLifecycleState =
   | "planned"
+  | "deferred_native"
   | "available_for_installation"
   | "awaiting_approval"
   | "installed"
@@ -24,6 +25,8 @@ export type ModelLifecycleState =
   | "failed"
   | "incompatible"
   | "license_restricted";
+
+export const DEFERRED_NATIVE_STATUS_LABEL = "Deferred — Future Native Infrastructure";
 
 export type ExactModelLicense =
   | "apache_2_0"
@@ -146,9 +149,9 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     supportedLanguages: ["en", "hi", "te"],
     supportedOutputFormats: ["text/plain", "application/json"],
     quantization: "Q4_K_M",
-    lifecycleState: "awaiting_approval",
-    runtimeCompatible: true,
-    healthStatus: "uninstalled",
+    lifecycleState: "deferred_native",
+    runtimeCompatible: false,
+    healthStatus: "offline",
     approvalRequiredForDownload: true,
   },
   {
@@ -164,7 +167,7 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     runtime: "ollama",
     license: "apache_2_0",
     commercialAllowed: true,
-    commercialRestrictions: "Apache 2.0 commercial use permitted. Needs ~4.7 GB disk + 8 GB free RAM/VRAM.",
+    commercialRestrictions: "Deferred — Future Native Infrastructure. Apache 2.0 commercial use permitted when dedicated worker is provisioned.",
     weightSizeGb: 4.7,
     downloadSizeGb: 4.7,
     estimatedInstalledSizeGb: 5.0,
@@ -174,9 +177,9 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     supportedLanguages: ["en", "hi", "te"],
     supportedOutputFormats: ["text/plain", "application/json", "text/markdown"],
     quantization: "Q4_K_M",
-    lifecycleState: "awaiting_approval",
-    runtimeCompatible: true,
-    healthStatus: "uninstalled",
+    lifecycleState: "deferred_native",
+    runtimeCompatible: false,
+    healthStatus: "offline",
     approvalRequiredForDownload: true,
   },
   {
@@ -192,7 +195,7 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     runtime: "faster_whisper",
     license: "mit",
     commercialAllowed: true,
-    commercialRestrictions: "MIT License commercial use permitted; requires isolated Python venv + free disk.",
+    commercialRestrictions: "Deferred — Future Native Infrastructure. MIT License commercial use permitted when remote/local worker is approved.",
     weightSizeGb: 0.48,
     downloadSizeGb: 0.5,
     estimatedInstalledSizeGb: 1.4,
@@ -202,9 +205,9 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     supportedLanguages: ["en", "te", "hi"],
     supportedOutputFormats: ["text/vtt", "application/x-subrip", "application/json"],
     quantization: "int8",
-    lifecycleState: "awaiting_approval",
+    lifecycleState: "deferred_native",
     runtimeCompatible: false,
-    healthStatus: "uninstalled",
+    healthStatus: "offline",
     approvalRequiredForDownload: true,
   },
   {
@@ -220,7 +223,7 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     runtime: "diffusers",
     license: "apache_2_0",
     commercialAllowed: true,
-    commercialRestrictions: "Apache 2.0 commercial use permitted; requires >=8GB VRAM GPU & voice-consent compliance.",
+    commercialRestrictions: "Deferred — Future Native Infrastructure. Requires >=8GB VRAM GPU & voice-consent compliance.",
     weightSizeGb: 3.6,
     downloadSizeGb: 3.6,
     estimatedInstalledSizeGb: 6.5,
@@ -230,7 +233,7 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     supportedLanguages: ["te", "hi", "en"],
     supportedOutputFormats: ["audio/wav"],
     quantization: "fp16",
-    lifecycleState: "incompatible",
+    lifecycleState: "deferred_native",
     runtimeCompatible: false,
     healthStatus: "offline",
     approvalRequiredForDownload: true,
@@ -248,7 +251,7 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     runtime: "comfyui",
     license: "apache_2_0",
     commercialAllowed: true,
-    commercialRestrictions: "Apache 2.0 commercial use permitted (contrast FLUX.1-dev which is non-commercial). Requires >=16GB VRAM.",
+    commercialRestrictions: "Deferred — Future Native Infrastructure. Apache 2.0 commercial weights (requires >=16GB VRAM).",
     weightSizeGb: 23.8,
     downloadSizeGb: 23.8,
     estimatedInstalledSizeGb: 26.0,
@@ -258,7 +261,7 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     supportedLanguages: ["en"],
     supportedOutputFormats: ["image/png", "image/webp"],
     quantization: "fp8 / bf16",
-    lifecycleState: "incompatible",
+    lifecycleState: "deferred_native",
     runtimeCompatible: false,
     healthStatus: "offline",
     approvalRequiredForDownload: true,
@@ -304,7 +307,7 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     runtime: "comfyui",
     license: "apache_2_0",
     commercialAllowed: true,
-    commercialRestrictions: "Apache 2.0 commercial use permitted; requires >=24GB VRAM remote GPU worker.",
+    commercialRestrictions: "Deferred — Future Native Infrastructure. Apache 2.0 commercial use permitted; requires >=24GB VRAM remote GPU worker.",
     weightSizeGb: 18.0,
     downloadSizeGb: 18.0,
     estimatedInstalledSizeGb: 22.0,
@@ -314,7 +317,7 @@ export const MANAGED_MODEL_REGISTRY: readonly ManagedModelRecord[] = [
     supportedLanguages: ["en"],
     supportedOutputFormats: ["video/mp4"],
     quantization: "bf16",
-    lifecycleState: "incompatible",
+    lifecycleState: "deferred_native",
     runtimeCompatible: false,
     healthStatus: "offline",
     approvalRequiredForDownload: true,
