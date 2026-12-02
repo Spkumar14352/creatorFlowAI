@@ -15,6 +15,7 @@ import { listOutputs, saveOutput, deleteOutput, getOutput, type CarouselSlide, t
 import {
   putDataURL, getObjectURL, getDataURL, deleteBlob, deleteBlobsByPrefix, isBlobKey, makeBlobKey,
 } from "@/lib/blob-store";
+import { CarouselV2Workspace } from "@/components/studio/CarouselV2Workspace";
 import { SlideEditor } from "@/components/slide-editor";
 
 import { useProjectDelete } from "@/hooks/use-project-delete";
@@ -598,6 +599,8 @@ function CarouselsPage() {
           <Plus className="w-4 h-4" /> New carousel
         </Link>
       </div>
+
+      <CarouselV2Workspace />
 
       {error && (
         <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 flex items-start gap-3">

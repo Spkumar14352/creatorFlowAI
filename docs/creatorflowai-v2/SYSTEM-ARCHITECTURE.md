@@ -25,8 +25,8 @@ CreatorFlowAI UI (Screens 01–04 & future 05–25)
 ```
 
 ## 2. Clean Client vs. Server Boundary
-- **Client-safe production modules (`src/lib/production/index.ts`)**: `contracts.ts`, `model-catalog.ts`, `engine-registry.ts`, `engine-router.ts`, `cost-estimator.ts`, `credit-integrity.ts`, `media-assets.ts`, `adapters.ts`, `job-queue.ts`, `workflow-orchestrator.ts`. Contain **no** secret keys or Node.js-only binaries.
-- **Server-only workers (`*.server.ts`)**: `flow-render.server.ts`, `providers/registry.server.ts`, `ai-gateway.server.ts`, `fal.server.ts`, `transcode.server.ts`, `credits-guard.server.ts`, `social-publish.server.ts`. Credentials remain strictly inside server `process.env`.
+- **Client-safe production modules (`src/lib/production/index.ts`)**: `contracts.ts`, `model-catalog.ts`, `engine-registry.ts`, `engine-router.ts`, `cost-estimator.ts`, `credit-integrity.ts`, `media-assets.ts`, `adapters.ts`, `job-queue.ts`, `workflow-orchestrator.ts`, `studio-models.ts`, `flow-editor.ts`, `flow-subtitle.ts`, `flow-graphics.ts`, `flow-audio-client.ts`. Contain **no** secret keys or Node.js-only binaries.
+- **Server-only workers (`*.server.ts`)**: `flow-render.server.ts`, `flow-audio.server.ts`, `flow-render-storyboard.server.ts`, `providers/registry.server.ts`, `ai-gateway.server.ts`, `fal.server.ts`, `transcode.server.ts`, `credits-guard.server.ts`, `social-publish.server.ts`. Credentials remain strictly inside server `process.env`.
 
 ## 3. Decoupled Production Axes
 1. **Production Mode (Engine Sourcing & Billing Policy):** `native` | `smart_hybrid` | `premium_api`

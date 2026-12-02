@@ -24,6 +24,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAgentsRouteImport } from './routes/_authenticated/agents'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
+import { Route as AuthenticatedAudioStudioRouteImport } from './routes/_authenticated/audio-studio'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedBrandKitRouteImport } from './routes/_authenticated/brand-kit'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
@@ -49,8 +50,10 @@ import { Route as AuthenticatedSeriesRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedStoryboardRouteImport } from './routes/_authenticated/storyboard'
 import { Route as AuthenticatedStrategyRouteImport } from './routes/_authenticated/strategy'
+import { Route as AuthenticatedSubtitlesRouteImport } from './routes/_authenticated/subtitles'
 import { Route as AuthenticatedTemplatesRouteImport } from './routes/_authenticated/templates'
 import { Route as AuthenticatedThumbnailsRouteImport } from './routes/_authenticated/thumbnails'
+import { Route as AuthenticatedTimelineRouteImport } from './routes/_authenticated/timeline'
 import { Route as AuthenticatedToolsRouteImport } from './routes/_authenticated/tools'
 import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as ApiGenerateImageRouteImport } from './routes/api/generate-image'
@@ -160,6 +163,12 @@ const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
   path: '/assistant',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAudioStudioRoute =
+  AuthenticatedAudioStudioRouteImport.update({
+    id: '/audio-studio',
+    path: '/audio-studio',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedBillingRoute = AuthenticatedBillingRouteImport.update({
   id: '/billing',
   path: '/billing',
@@ -292,6 +301,11 @@ const AuthenticatedStrategyRoute = AuthenticatedStrategyRouteImport.update({
   path: '/strategy',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSubtitlesRoute = AuthenticatedSubtitlesRouteImport.update({
+  id: '/subtitles',
+  path: '/subtitles',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTemplatesRoute = AuthenticatedTemplatesRouteImport.update({
   id: '/templates',
   path: '/templates',
@@ -300,6 +314,11 @@ const AuthenticatedTemplatesRoute = AuthenticatedTemplatesRouteImport.update({
 const AuthenticatedThumbnailsRoute = AuthenticatedThumbnailsRouteImport.update({
   id: '/thumbnails',
   path: '/thumbnails',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTimelineRoute = AuthenticatedTimelineRouteImport.update({
+  id: '/timeline',
+  path: '/timeline',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedToolsRoute = AuthenticatedToolsRouteImport.update({
@@ -506,6 +525,7 @@ export interface FileRoutesByFullPath {
   '/agents': typeof AuthenticatedAgentsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
+  '/audio-studio': typeof AuthenticatedAudioStudioRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/brand-kit': typeof AuthenticatedBrandKitRoute
   '/calendar': typeof AuthenticatedCalendarRoute
@@ -531,8 +551,10 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/storyboard': typeof AuthenticatedStoryboardRoute
   '/strategy': typeof AuthenticatedStrategyRoute
+  '/subtitles': typeof AuthenticatedSubtitlesRoute
   '/templates': typeof AuthenticatedTemplatesRoute
   '/thumbnails': typeof AuthenticatedThumbnailsRoute
+  '/timeline': typeof AuthenticatedTimelineRoute
   '/tools': typeof AuthenticatedToolsRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/generate-image': typeof ApiGenerateImageRoute
@@ -581,6 +603,7 @@ export interface FileRoutesByTo {
   '/agents': typeof AuthenticatedAgentsRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/assistant': typeof AuthenticatedAssistantRoute
+  '/audio-studio': typeof AuthenticatedAudioStudioRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/brand-kit': typeof AuthenticatedBrandKitRoute
   '/calendar': typeof AuthenticatedCalendarRoute
@@ -605,8 +628,10 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/storyboard': typeof AuthenticatedStoryboardRoute
   '/strategy': typeof AuthenticatedStrategyRoute
+  '/subtitles': typeof AuthenticatedSubtitlesRoute
   '/templates': typeof AuthenticatedTemplatesRoute
   '/thumbnails': typeof AuthenticatedThumbnailsRoute
+  '/timeline': typeof AuthenticatedTimelineRoute
   '/tools': typeof AuthenticatedToolsRoute
   '/videos': typeof AuthenticatedVideosRoute
   '/api/generate-image': typeof ApiGenerateImageRoute
@@ -658,6 +683,7 @@ export interface FileRoutesById {
   '/_authenticated/agents': typeof AuthenticatedAgentsRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
+  '/_authenticated/audio-studio': typeof AuthenticatedAudioStudioRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/brand-kit': typeof AuthenticatedBrandKitRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
@@ -683,8 +709,10 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/storyboard': typeof AuthenticatedStoryboardRoute
   '/_authenticated/strategy': typeof AuthenticatedStrategyRoute
+  '/_authenticated/subtitles': typeof AuthenticatedSubtitlesRoute
   '/_authenticated/templates': typeof AuthenticatedTemplatesRoute
   '/_authenticated/thumbnails': typeof AuthenticatedThumbnailsRoute
+  '/_authenticated/timeline': typeof AuthenticatedTimelineRoute
   '/_authenticated/tools': typeof AuthenticatedToolsRoute
   '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/api/generate-image': typeof ApiGenerateImageRoute
@@ -736,6 +764,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/analytics'
     | '/assistant'
+    | '/audio-studio'
     | '/billing'
     | '/brand-kit'
     | '/calendar'
@@ -761,8 +790,10 @@ export interface FileRouteTypes {
     | '/settings'
     | '/storyboard'
     | '/strategy'
+    | '/subtitles'
     | '/templates'
     | '/thumbnails'
+    | '/timeline'
     | '/tools'
     | '/videos'
     | '/api/generate-image'
@@ -811,6 +842,7 @@ export interface FileRouteTypes {
     | '/agents'
     | '/analytics'
     | '/assistant'
+    | '/audio-studio'
     | '/billing'
     | '/brand-kit'
     | '/calendar'
@@ -835,8 +867,10 @@ export interface FileRouteTypes {
     | '/settings'
     | '/storyboard'
     | '/strategy'
+    | '/subtitles'
     | '/templates'
     | '/thumbnails'
+    | '/timeline'
     | '/tools'
     | '/videos'
     | '/api/generate-image'
@@ -887,6 +921,7 @@ export interface FileRouteTypes {
     | '/_authenticated/agents'
     | '/_authenticated/analytics'
     | '/_authenticated/assistant'
+    | '/_authenticated/audio-studio'
     | '/_authenticated/billing'
     | '/_authenticated/brand-kit'
     | '/_authenticated/calendar'
@@ -912,8 +947,10 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/storyboard'
     | '/_authenticated/strategy'
+    | '/_authenticated/subtitles'
     | '/_authenticated/templates'
     | '/_authenticated/thumbnails'
+    | '/_authenticated/timeline'
     | '/_authenticated/tools'
     | '/_authenticated/videos'
     | '/api/generate-image'
@@ -1078,6 +1115,13 @@ declare module '@tanstack/react-router' {
       path: '/assistant'
       fullPath: '/assistant'
       preLoaderRoute: typeof AuthenticatedAssistantRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/audio-studio': {
+      id: '/_authenticated/audio-studio'
+      path: '/audio-studio'
+      fullPath: '/audio-studio'
+      preLoaderRoute: typeof AuthenticatedAudioStudioRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/billing': {
@@ -1255,6 +1299,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStrategyRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/subtitles': {
+      id: '/_authenticated/subtitles'
+      path: '/subtitles'
+      fullPath: '/subtitles'
+      preLoaderRoute: typeof AuthenticatedSubtitlesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/templates': {
       id: '/_authenticated/templates'
       path: '/templates'
@@ -1267,6 +1318,13 @@ declare module '@tanstack/react-router' {
       path: '/thumbnails'
       fullPath: '/thumbnails'
       preLoaderRoute: typeof AuthenticatedThumbnailsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/timeline': {
+      id: '/_authenticated/timeline'
+      path: '/timeline'
+      fullPath: '/timeline'
+      preLoaderRoute: typeof AuthenticatedTimelineRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tools': {
@@ -1576,6 +1634,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAgentsRoute: typeof AuthenticatedAgentsRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
+  AuthenticatedAudioStudioRoute: typeof AuthenticatedAudioStudioRoute
   AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
   AuthenticatedBrandKitRoute: typeof AuthenticatedBrandKitRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
@@ -1601,8 +1660,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStoryboardRoute: typeof AuthenticatedStoryboardRoute
   AuthenticatedStrategyRoute: typeof AuthenticatedStrategyRoute
+  AuthenticatedSubtitlesRoute: typeof AuthenticatedSubtitlesRoute
   AuthenticatedTemplatesRoute: typeof AuthenticatedTemplatesRoute
   AuthenticatedThumbnailsRoute: typeof AuthenticatedThumbnailsRoute
+  AuthenticatedTimelineRoute: typeof AuthenticatedTimelineRoute
   AuthenticatedToolsRoute: typeof AuthenticatedToolsRoute
   AuthenticatedVideosRoute: typeof AuthenticatedVideosRoute
   AuthenticatedCreateCarouselRoute: typeof AuthenticatedCreateCarouselRoute
@@ -1617,6 +1678,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAgentsRoute: AuthenticatedAgentsRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
+  AuthenticatedAudioStudioRoute: AuthenticatedAudioStudioRoute,
   AuthenticatedBillingRoute: AuthenticatedBillingRoute,
   AuthenticatedBrandKitRoute: AuthenticatedBrandKitRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
@@ -1642,8 +1704,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStoryboardRoute: AuthenticatedStoryboardRoute,
   AuthenticatedStrategyRoute: AuthenticatedStrategyRoute,
+  AuthenticatedSubtitlesRoute: AuthenticatedSubtitlesRoute,
   AuthenticatedTemplatesRoute: AuthenticatedTemplatesRoute,
   AuthenticatedThumbnailsRoute: AuthenticatedThumbnailsRoute,
+  AuthenticatedTimelineRoute: AuthenticatedTimelineRoute,
   AuthenticatedToolsRoute: AuthenticatedToolsRoute,
   AuthenticatedVideosRoute: AuthenticatedVideosRoute,
   AuthenticatedCreateCarouselRoute: AuthenticatedCreateCarouselRoute,

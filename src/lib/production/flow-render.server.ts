@@ -9,8 +9,11 @@
  */
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { stat } from "node:fs/promises";
-import { resolve } from "node:path";
+import { mkdir, stat, writeFile, rm } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import type { FlowRenderSpec } from "./flow-editor";
+import { mixAndExportAudio } from "./flow-audio.server";
 import type {
   AvailabilityCheckResult,
   CommonEngineAdapter,
@@ -347,5 +350,333 @@ export class FlowRenderEngineAdapter implements CommonEngineAdapter<RenderEngine
       recordedAt: new Date().toISOString(),
       isMock: false,
     };
+  }
+}
+
+function escapeFfmpegFilterPath(rawPath: string): string {
+  // Windows path escaping for FFmpeg libass filter option (`ass='C\:/path/sub.ass'`)
+  return resolve(rawPath).replace(/\\/g, "/").replace(/:/g, "\\:");
+}
+
+function buildOverlayAssContent(
+  overlays: FlowRenderSpec["overlays"],
+  width: number,
+  height: number,
+  language: FlowRenderSpec["language"],
+): string {
+  const fontFamily =
+    language === "te" ? "Noto Sans Telugu" : language === "hi" ? "Noto Sans Devanagari" : "Noto Sans";
+  const fmt = (sec: number) => {
+    const ms = Math.max(0, Math.round(sec * 1000));
+    const h = Math.floor(ms / 3_600_000);
+    const m = Math.floor((ms % 3_600_000) / 60_000);
+    const s = Math.floor((ms % 60_000) / 1000);
+    const cs = Math.floor((ms % 1000) / 10);
+    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
+  };
+  const header = [
+    "[Script Info]",
+    "ScriptType: v4.00+",
+    `PlayResX: ${width}`,
+    `PlayResY: ${height}`,
+    "WrapStyle: 0",
+    "ScaledBorderAndShadow: yes",
+    "",
+    "[V4+ Styles]",
+    "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+    `Style: Brand,${fontFamily},26,&H00FFFFFF,&H00FFFFFF,&H00140D0B,&H80000000,-1,0,0,0,100,100,0,0,3,2,0,8,24,24,22,1`,
+    `Style: Watermark,${fontFamily},22,&H88FFFFFF,&H88FFFFFF,&H880B0D14,&H00000000,0,0,0,0,100,100,0,0,1,1,0,9,24,24,22,1`,
+    "",
+    "[Events]",
+    "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+  ];
+  const lines = overlays.map((ov) => {
+    const styleName = ov.isWatermark ? "Watermark" : "Brand";
+    const px = Math.round((ov.xPct / 100) * width);
+    const py = Math.round((ov.yPct / 100) * height);
+    const safeText = ov.text.replace(/\r?\n/g, "\\N");
+    return `Dialogue: 1,${fmt(ov.startSec)},${fmt(ov.endSec)},${styleName},,0,0,0,,{\\pos(${px},${py})}${safeText}`;
+  });
+  return [...header, ...lines].join("\n").concat("\n");
+}
+
+/**
+ * Full Phase 05 multi-scene / multi-track FFmpeg composition renderer.
+ * Supports:
+ *  - Multi-scene image/video inputs with `xfade` / `fade` transitions
+ *  - Clean H.264/YUV420P scaling/padding to 16:9 / 9:16 / 1:1 / 4:5 (480p / 720p / 1080p)
+ *  - Overlay / watermark & ASS subtitle burn-in (EN / TE / HI UTF-8 safe)
+ *  - Multi-track mixed audio with BGM ducking (or silent master mode when `isRawVisualMaster`)
+ *  - Mandatory FFprobe validation before returning
+ */
+export async function renderFlowEditorComposition(input: {
+  spec: FlowRenderSpec;
+  outputPath: string;
+  subtitleAssPath?: string;
+}): Promise<{ outputPath: string; probe: ProbeResult }> {
+  const { spec } = input;
+  if (spec.scenes.length === 0) {
+    throw new Error("invalid_input: FlowEditor composition requires at least one visual scene.");
+  }
+  for (const sc of spec.scenes) {
+    if (!existsSync(resolve(sc.sourcePath))) {
+      throw new Error(`Visual asset missing: ${sc.sourcePath}`);
+    }
+  }
+
+  const outPath = resolve(input.outputPath);
+  await mkdir(dirname(outPath), { recursive: true });
+  const ffmpegBin = await resolveFfmpegBin();
+  const tempWorkDir = join(tmpdir(), `cf_render_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
+  await mkdir(tempWorkDir, { recursive: true });
+
+  try {
+    // Stage 1: Mix multi-track audio cleanly if audio clips exist (and not raw visual master)
+    let mixedAudioPath: string | null = null;
+    if (!spec.isRawVisualMaster && spec.audioClips.length > 0) {
+      mixedAudioPath = join(tempWorkDir, "mixed_audio.wav");
+      await mixAndExportAudio({
+        clips: spec.audioClips.map((a) => ({
+          id: a.clipId,
+          kind: a.trackKind,
+          path: a.sourcePath,
+          startSec: a.startSec,
+          trimStartSec: a.trimStartSec,
+          durationSec: a.durationSec,
+          volume: a.volume,
+          fadeInSec: a.fadeInSec,
+          fadeOutSec: a.fadeOutSec,
+          duckUnderSpeech: a.duckUnderSpeech,
+        })),
+        outputPath: mixedAudioPath,
+        format: "wav",
+        totalDurationSec: spec.totalDurationSec,
+        normalizeLoudness: true,
+        targetLufs: -16,
+      });
+    }
+
+    // Stage 2: Write temporary ASS overlay file for watermark/brand text if present
+    let overlayAssPath: string | null = null;
+    if (spec.overlays.length > 0) {
+      overlayAssPath = join(tempWorkDir, "overlays.ass");
+      await writeFile(
+        overlayAssPath,
+        buildOverlayAssContent(spec.overlays, spec.width, spec.height, spec.language),
+        "utf8",
+      );
+    }
+
+    // Stage 3: Build visual filter_complex across all scenes (scale, fps, optional xfade)
+    const args: string[] = ["-hide_banner", "-loglevel", "error", "-y"];
+    const filters: string[] = [];
+
+    spec.scenes.forEach((sc, idx) => {
+      if (sc.sourceKind === "image") {
+        args.push("-loop", "1", "-t", sc.durationSec.toFixed(3), "-i", resolve(sc.sourcePath));
+      } else {
+        if (sc.trimStartSec > 0) args.push("-ss", sc.trimStartSec.toFixed(3));
+        args.push("-t", sc.durationSec.toFixed(3), "-i", resolve(sc.sourcePath));
+      }
+
+      const speedFactor = sc.transform.speed && sc.transform.speed !== 1 ? `,setpts=${(1 / sc.transform.speed).toFixed(3)}*PTS` : "";
+      filters.push(
+        `[${idx}:v]scale=${spec.width}:${spec.height}:force_original_aspect_ratio=decrease,` +
+          `pad=${spec.width}:${spec.height}:(ow-iw)/2:(oh-ih)/2:color=#0B0D14,` +
+          `fps=${spec.fps},setsar=1,format=yuv420p${speedFactor}[v${idx}]`,
+      );
+    });
+
+    let currentVideoLabel = "[v0]";
+    let timelineCursorSec = spec.scenes[0].durationSec;
+    for (let i = 1; i < spec.scenes.length; i++) {
+      const prevScene = spec.scenes[i - 1];
+      const nextScene = spec.scenes[i];
+      const transDur =
+        prevScene.transitionOut.type === "cross_dissolve" || prevScene.transitionOut.type === "fade_out"
+          ? Math.min(0.6, Math.max(0.25, prevScene.transitionOut.durationSec || 0.4), prevScene.durationSec * 0.4, nextScene.durationSec * 0.4)
+          : 0;
+      const outLabel = i === spec.scenes.length - 1 ? "[vseq]" : `[vx${i}]`;
+
+      if (transDur > 0.05) {
+        const offset = Math.max(0.05, timelineCursorSec - transDur);
+        filters.push(
+          `${currentVideoLabel}[v${i}]xfade=transition=fade:duration=${transDur.toFixed(3)}:offset=${offset.toFixed(3)}${outLabel}`,
+        );
+        timelineCursorSec = offset + nextScene.durationSec;
+      } else {
+        filters.push(`${currentVideoLabel}[v${i}]concat=n=2:v=1:a=0${outLabel}`);
+        timelineCursorSec += nextScene.durationSec;
+      }
+      currentVideoLabel = outLabel;
+    }
+
+    if (spec.scenes.length === 1) {
+      filters.push(`[v0]null[vseq]`);
+      currentVideoLabel = "[vseq]";
+    }
+
+    // Optional overlay ASS & Subtitle ASS burn-in
+    if (overlayAssPath) {
+      filters.push(`${currentVideoLabel}ass='${escapeFfmpegFilterPath(overlayAssPath)}'[vov]`);
+      currentVideoLabel = "[vov]";
+    }
+    if (!spec.isRawVisualMaster && input.subtitleAssPath && existsSync(resolve(input.subtitleAssPath))) {
+      filters.push(`${currentVideoLabel}ass='${escapeFfmpegFilterPath(input.subtitleAssPath)}'[vsub]`);
+      currentVideoLabel = "[vsub]";
+    }
+    filters.push(`${currentVideoLabel}format=yuv420p[vfinal]`);
+
+    // Audio input stream
+    const audioInputIdx = spec.scenes.length;
+    if (mixedAudioPath) {
+      args.push("-i", mixedAudioPath);
+    } else {
+      args.push(
+        "-f",
+        "lavfi",
+        "-t",
+        timelineCursorSec.toFixed(3),
+        "-i",
+        "anullsrc=channel_layout=stereo:sample_rate=44100",
+      );
+    }
+
+    args.push(
+      "-filter_complex",
+      filters.join(";"),
+      "-map",
+      "[vfinal]",
+      "-map",
+      `${audioInputIdx}:a`,
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-crf",
+      "23",
+      "-pix_fmt",
+      "yuv420p",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "128k",
+      "-ar",
+      "44100",
+      "-shortest",
+      "-movflags",
+      "+faststart",
+      outPath,
+    );
+
+    await runBinary(ffmpegBin, args, 180_000);
+    const probe = await probeMediaFile(outPath);
+    const assetCheck = validateMediaAssetCandidate({
+      assetType: "final_render",
+      mimeType: "video/mp4",
+      byteSize: probe.byteSize,
+      storagePath: outPath,
+      width: probe.width,
+      height: probe.height,
+      durationSec: probe.durationSec,
+    });
+    if (!assetCheck.valid) {
+      throw new Error(`output_invalid: ${assetCheck.errors.join("; ")}`);
+    }
+    return { outputPath: outPath, probe };
+  } finally {
+    await rm(tempWorkDir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+/**
+ * Node/Server rasterizer for GraphicsDocument slides using FFmpeg `color` + `libass`
+ * so thumbnails and carousel slides export as verified PNG / JPEG files cleanly in CLI tests
+ * and server renders (supporting EN / TE / HI UTF-8 typography via ASS styles).
+ */
+export async function rasterizeGraphicsSlideWithFfmpeg(input: {
+  width: number;
+  height: number;
+  backgroundHex: string;
+  titleText: string;
+  subtitleText: string;
+  badgeText?: string;
+  language: "en" | "te" | "hi";
+  outputPath: string;
+}): Promise<{ outputPath: string; byteSize: number; width: number; height: number }> {
+  const outPath = resolve(input.outputPath);
+  await mkdir(dirname(outPath), { recursive: true });
+  const ffmpegBin = await resolveFfmpegBin();
+  const tempWorkDir = join(tmpdir(), `cf_gfx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
+  await mkdir(tempWorkDir, { recursive: true });
+
+  try {
+    const fontFamily =
+      input.language === "te"
+        ? "Noto Sans Telugu"
+        : input.language === "hi"
+          ? "Noto Sans Devanagari"
+          : "Noto Sans";
+    const assPath = join(tempWorkDir, "slide.ass");
+    const headlineSize = Math.round(input.height * 0.088);
+    const subSize = Math.round(input.height * 0.044);
+    const badgeSize = Math.round(input.height * 0.032);
+
+    const assContent = [
+      "[Script Info]",
+      "ScriptType: v4.00+",
+      `PlayResX: ${input.width}`,
+      `PlayResY: ${input.height}`,
+      "WrapStyle: 1",
+      "",
+      "[V4+ Styles]",
+      "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+      `Style: Title,${fontFamily},${headlineSize},&H00FFFFFF,&H00FFFFFF,&H00140D0B,&H00000000,-1,0,0,0,100,100,0,0,1,4,0,4,72,72,30,1`,
+      `Style: Sub,${fontFamily},${subSize},&H008AE6FD,&H00FFFFFF,&H00140D0B,&H00000000,-1,0,0,0,100,100,0,0,1,2,0,4,72,72,30,1`,
+      `Style: Badge,${fontFamily},${badgeSize},&H00FFFFFF,&H00FFFFFF,&H00140D0B,&H001673F9,-1,0,0,0,100,100,0,0,3,6,0,7,72,72,64,1`,
+      "",
+      "[Events]",
+      "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+      input.badgeText
+        ? `Dialogue: 0,0:00:00.00,0:00:02.00,Badge,,0,0,0,,{\\pos(72,${Math.round(input.height * 0.14)})}${input.badgeText.replace(/\r?\n/g, " ")}`
+        : "",
+      `Dialogue: 1,0:00:00.00,0:00:02.00,Title,,0,0,0,,{\\pos(72,${Math.round(input.height * 0.48)})}${input.titleText.replace(/\r?\n/g, "\\N")}`,
+      `Dialogue: 2,0:00:00.00,0:00:02.00,Sub,,0,0,0,,{\\pos(72,${Math.round(input.height * 0.78)})}${input.subtitleText.replace(/\r?\n/g, "\\N")}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    await writeFile(assPath, assContent, "utf8");
+    const colorHex = input.backgroundHex.startsWith("#") ? input.backgroundHex : `#${input.backgroundHex}`;
+
+    await runBinary(
+      ffmpegBin,
+      [
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-y",
+        "-f",
+        "lavfi",
+        "-i",
+        `color=c=${colorHex}:s=${input.width}x${input.height}:d=1`,
+        "-vf",
+        `ass='${escapeFfmpegFilterPath(assPath)}'`,
+        "-frames:v",
+        "1",
+        outPath,
+      ],
+      30_000,
+    );
+
+    const probe = await probeMediaFile(outPath);
+    return {
+      outputPath: outPath,
+      byteSize: probe.byteSize,
+      width: probe.width || input.width,
+      height: probe.height || input.height,
+    };
+  } finally {
+    await rm(tempWorkDir, { recursive: true, force: true }).catch(() => {});
   }
 }

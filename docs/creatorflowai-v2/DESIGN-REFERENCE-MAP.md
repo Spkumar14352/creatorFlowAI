@@ -4,14 +4,11 @@ Verified counts in `design-references/`: 25 numbered folders (`01`–`25`), 52 P
 
 | # | Folder | Dark | Light | Mobile | Phase Status | Key Reconciliation / Guardrail Notes |
 |---|---|---|---|---|---|---|
-| 01 | `01-Main-Dashboard` | `Dark.png` | `Light-Supplementary.png` | Derive | Phase 01 | Token-derived Light & Mobile |
-| 02 | `02-Create-New-Project` | `Dark.png` | `Light.png` | Derive | Phase 02 | Unified Quick/Advanced layout |
-| 03 | `03-Projects-Workspace` | `Dark.png` | `Light.png` | Derive | Phase 02 | Standardized Grid/List + PlanGate preserved |
-| 04 | `04-AI-Assistant` | `Dark.png` | `Light.png` | Derive | Phase 02 | Honest credit & approval controls |
-| 05 | `05-AI-Video-Studio` | `Dark.png` | `Light.png` | Derive | **Phase 04** | Capabilities from Engine Router; planned AI Avatar marked Planned |
-| 06 | `06-Documentary-Studio` | `Dark.png` | `Light.png` | Derive | **Phase 04** | Chapter-based production + citation provenance |
-| 07 | `07-Script-and-Story-Editor` | `Dark.png` | `Light.png` | Derive | **Phase 04** | Regional Telugu/Hindi/English fonts + Accept/Reject diff |
-| 08 | `08-Storyboard-and-Blueprint-Editor` | `Dark.png` | `Light.png` | Derive | **Phase 04** | 3-panel desktop + Mobile tabs; no fake generated assets |
-| 10 | `10-Image-Studio` | `Dark.png` (+ `Image-Editor-Dark.png`) | Derive | Derive | **Phase 04** | Separated 0-cr deterministic Canvas edits from Live AI ops |
-| 11 | `11-Character-Studio` | `Dark.png` | Derive | Derive | **Phase 04** | Consent checks + omitted fake similarity percentages |
-| 09, 12–25 | Remaining Modules | Various | Various | Derive | Phases 05–09 | Planned |
+| 01–04 | Core Dashboard, Create, Projects, AI Assistant | Yes | Yes | Derive | Phases 01–02 | Completed & preserved |
+| 05–08, 10–11 | Video, Documentary, Script, Storyboard, Image, Character Studios | Yes | Partial | Derive | Phase 04 | Completed & preserved |
+| **09** | `09-Professional-Video-Timeline-Editor` | `Dark.png` (+ supplementary rainforest) | Derive | Derive | **Phase 05** | 4-area layout + Reusable Raw Visual Master EN/TE/HI variant workflows |
+| **12** | `12-Thumbnail-Studio` | `Dark.png` (+ `supplementary`) | Derive | Derive | **Phase 05** | Interactive layer canvas + heuristic readability disclaimer (not real CTR) |
+| **13** | `13-Carousel-and-Social-Post-Studio` | `Dark.png` | `Light.png` | Derive | **Phase 05** | Shared `flow-graphics.ts` engine + multi-slide PNG/PDF/ZIP export |
+| **14** | `14-Voiceover-and-Audio-Studio` | `Dark.png` (+ `supplementary`) | Derive | Derive | **Phase 05** | EN/TE/HI voice catalog + local royalty-free synth + FFmpeg ducking/WAV/MP3 |
+| **15** | `15-Subtitle-Studio` | `Dark.png` (+ `supplementary`) | Derive | Derive | **Phase 05** | Unicode EN/TE/HI SRT/VTT/ASS + FFmpeg burn-in; honest no-fake-word-timing guard |
+| 16–25 | Growth, Management & Admin Modules | Various | Various | Derive | Phases 06–09 | Planned |

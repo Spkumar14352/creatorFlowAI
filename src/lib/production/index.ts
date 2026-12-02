@@ -13,3 +13,7 @@ export * from "./adapters";
 export * from "./job-queue";
 export * from "./workflow-orchestrator";
 export * from "./studio-models";
+export * from "./flow-editor";
+export * from "./flow-subtitle";
+export * from "./flow-graphics";
+export * from "./flow-audio-client";

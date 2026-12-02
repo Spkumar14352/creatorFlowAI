@@ -101,11 +101,25 @@ export const FEATURES: FeatureDef[] = [
     group: "page",
   },
   { id: "calendar", label: "Planner", paths: ["/calendar"], defaultTier: "starter", group: "page" },
+  {
+    id: "audio_studio",
+    label: "Audio Studio",
+    paths: ["/audio-studio"],
+    defaultTier: "starter",
+    group: "page",
+  },
+  {
+    id: "subtitles_studio",
+    label: "Subtitle Studio",
+    paths: ["/subtitles"],
+    defaultTier: "starter",
+    group: "page",
+  },
   // Creator
   {
     id: "videos",
     label: "Projects / Video studio",
-    paths: ["/videos", "/projects", "/studio", "/documentary", "/script-editor", "/storyboard"],
+    paths: ["/videos", "/projects", "/studio", "/timeline", "/documentary", "/script-editor", "/storyboard"],
     defaultTier: "creator",
     group: "page",
   },

@@ -11,3 +11,4 @@
 - Rejects expiring `?token=` storage URLs and 0-byte or unsupported MIME candidates.
 - Blocks SSRF private/loopback/metadata hosts via `assertSafeExternalMediaUrl`.
 - Preserves referenced master & character assets via `canDeleteAsset` and `canDeleteStudioCharacter`.
+- **Phase 05 Rendering & Graphics:** `FlowRender` (`flow-render.server.ts`), `FlowAudio` (`flow-audio.server.ts`), and shared graphics (`flow-graphics.ts`) validate every generated MP4/WAV/MP3 via FFprobe & byte-header checks (`validateMediaAssetCandidate`) and preserve reusable visual masters across localized EN/TE/HI exports.

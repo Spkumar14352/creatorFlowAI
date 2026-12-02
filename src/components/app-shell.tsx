@@ -46,6 +46,8 @@ import {
   Video,
   FileText,
   Users,
+  Mic2,
+  Sliders,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -128,6 +130,7 @@ const SECTIONS: readonly NavSection[] = [
       { to: "/documentary", label: "Documentary Studio", icon: Film, moduleId: "videos" },
       { to: "/script-editor", label: "Script & Story", icon: FileText, moduleId: "videos" },
       { to: "/storyboard", label: "Storyboard & Blueprint", icon: Layers, moduleId: "videos" },
+      { to: "/timeline", label: "Timeline Editor", icon: Sliders, moduleId: "videos" },
       { to: "/images", label: "Image Studio", icon: ImageIcon, moduleId: "images" },
       { to: "/characters", label: "Character Studio", icon: Users },
       { to: "/create", label: "AI Studio", icon: Bot },
@@ -136,6 +139,8 @@ const SECTIONS: readonly NavSection[] = [
       { to: "/ad-creatives", label: "Ad Creatives", icon: Target },
       { to: "/thumbnails", label: "Thumbnail Studio", icon: Sparkles, moduleId: "thumbnails" },
       { to: "/carousels", label: "Carousel Studio", icon: Layers, moduleId: "carousels" },
+      { to: "/audio-studio", label: "Audio Studio", icon: Mic2 },
+      { to: "/subtitles", label: "Subtitle Studio", icon: Type },
       { to: "/captions", label: "Captions", icon: Type, moduleId: "captions" },
       { to: "/seo", label: "SEO Package", icon: Type },
       { to: "/linkedin-posts", label: "LinkedIn Posts", icon: Linkedin, moduleId: "linkedin" },

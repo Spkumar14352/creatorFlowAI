@@ -1,13 +1,14 @@
 # CreatorFlowAI V2 — Multilingual Production Plan (EN · తెలుగు · हिन्दी)
 
-## 1. Single Visual Master → Localized Scripts, Narration & Subtitles
+## 1. Single Reusable Visual Master -> Localized Final Exports
 ```text
-Approved Project Visuals / rawVisualMaster (Generated Once)
-  ├── English (en)  → Localized Script Track → Voiceover → Subtitles → Final EN MP4
-  ├── Telugu  (te)  → Natural Spoken తెలుగు  → Voiceover → Subtitles → Final TE MP4
-  └── Hindi   (hi)  → Natural Spoken हिन्दी  → Voiceover → Subtitles → Final HI MP4
+Approved Raw Visual Master (raw-visual-master.mp4, generated/assembled once, ₹0 extra visual cost)
+  ├── English (en)  → EN Audio Track + EN Subtitles (SRT/ASS) + EN Overlay → final-en.mp4
+  ├── Telugu  (te)  → తెలుగు Audio Track + తెలుగు Subtitles (Noto Sans Telugu) → final-te.mp4
+  └── Hindi   (hi)  → हिन्दी Audio Track + हिन्दी Subtitles (Noto Sans Devanagari) → final-hi.mp4
 ```
 
-## 2. Phase 04 Implementation Status
-- **Implemented:** `LocalizedScriptTrack` (separate tracks + pronunciation notes without overwriting original scripts), Telugu/Hindi/English Unicode fonts & mock planner (`FlowWriter`), and `attachVisualMasterBranch` (`trim_audio` / `extend_hold` / `matched` duration sync contracts), plus local 3-scene FFmpeg `visual-master.mp4` + audio mux PoC (`three-scene-story.mp4`).
-- **Planned (Phases 05–06):** Automated Indic Parler-TTS (`FlowVoice`), `faster-whisper` timed captions (`FlowSubtitle`), and multi-language timeline export batching in Screen 09.
+## 2. Phase 05 Implementation Verification
+- **`FlowEditor` (`createLocalizationVariantComposition`)**: Clones approved video track `v1` cleanly and attaches independent `vo`, `m1` (ducked music), `s1` (subtitles), and `v2` (localized brand overlay) without duplicating visual rendering.
+- **`FlowRender` (`renderFlowEditorComposition`)**: Executed locally for 1 Raw Visual Master (`raw-visual-master.mp4`, `63,790` bytes, `1280×720`) to produce 3 distinct verified H.264/AAC MP4 exports (`final-en.mp4`, `final-te.mp4`, `final-hi.mp4`) with Unicode ASS subtitle burn-in via FFmpeg `libass`.
+- **`FlowSubtitle` + `FlowGraphics`**: Preserves Unicode Telugu and Devanagari scripts across SRT, VTT, ASS, SVG Canvas, Thumbnail PNG/JPEG (`thumbnail-telugu-1280x720.png`), and Carousel slides.
