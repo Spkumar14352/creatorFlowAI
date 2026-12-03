@@ -14,3 +14,4 @@
 | **Automated Audio Speech-to-Text (`STT`)** | **Configuration Required / Unavailable** | `STT_PROVIDER` unset; manual SRT/VTT import/editing active |
 | **Local Heavy Open-Weight Models (6 weights)** | **Deferred** | Deferred per Phase 06A Owner Decision (`Deferred — Future Native Infrastructure`) |
 | **Marketplace (`/marketplace`)** | **Disabled / Hidden** | Preserved intentionally hidden behind `HIDDEN_PATHS` |
+| **Public Site (`/`), Features (`/features`), Pricing (`/pricing`), Help Center (`/help`), Auth & Recovery (`/auth`, `/forgot-password`, `/reset-password`), Legal (`/terms`, `/privacy`, `/refund-policy`), Onboarding (`/onboarding`)** | **Operational and Verified (Staging Emails & Owner Legal Review Pending)** | Screens 26–33 built, unit tested (`60/60`), & verified on `localhost:8081`; custom SMTP templates & owner legal/entity sign-off pending prior to launch |

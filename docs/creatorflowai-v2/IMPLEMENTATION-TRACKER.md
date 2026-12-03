@@ -1,6 +1,6 @@
-# CreatorFlowAI V2 — Implementation Tracker (Phase 10 Update)
+# CreatorFlowAI V2 — Implementation Tracker (Phase 11 Update)
 
-**Last Updated:** 2026-12-02  
+**Last Updated:** 2026-12-03  
 **Branch:** `feature/creatorflowai-v2` (from `main` `a6d8969`)
 
 | Phase | Name | Status | Notes |
@@ -10,5 +10,6 @@
 | **07** | Content Management, Virtual Vault, Series & Automation Studio, Workflows A–J, Screen 23 Agents | **Complete Within Scope** | Commit `fd72e07` |
 | **08** | Generation Queue & Export Center (Screen 20), Approval & Publishing Studio (Screen 21), FlowPublish & Analytics (Screen 22) | **Complete Within Scope** | Commit `d6518a7` |
 | **09** | Commercial Systems, Pricing, Credits, Billing (Screen 24) & Admin FinOps/RBAC (Screen 25) | **Complete Within Scope** | Commit `b32c5b5` |
-| **10** | **Production Validation, Security Hardening (`DEF-01..05`) & Deployment Readiness** | **Complete Within Scope (Commercial Launch Gated)** | `55/55` automated tests (`INR 0` spend); 12 FFprobe-verified media artifacts; `tsc` + semantic ESLint + `vite build` (`5.04s`) PASS; Launch Gates `03, 05, 07, 15, 16` pending owner action/Phase 11 |
-| **11** | Public Website, Authentication Experience, Onboarding & Help Center | **Next Milestone (Pending Owner Approval)** | Do not start without explicit approval |
+| **10** | Production Validation, Security Hardening (`DEF-01..05`) & Deployment Readiness | **Complete Within Scope** | Commit `bb0fdb2`; 12 FFprobe media artifacts |
+| **11** | **Public Website (`/`), Features (`/features`), Pricing (`/pricing`), Help Center (`/help`), Auth & Recovery (`/auth`, `/forgot-password`, `/reset-password`), Onboarding (`/onboarding`) & Refund Policy (`/refund-policy`)** | **Complete Within Scope** | `60/60` tests PASS (`INR 0`), `tsc` PASS, semantic ESLint clean, `vite build` `6.10s`, live `localhost:8081` Desktop & Mobile verified; stopped before Phase 12 |
+| **12** | Final Vercel Deployment & Controlled Commercial Launch | **Next Milestone (Pending Owner Approval)** | Do not deploy or push without explicit approval |

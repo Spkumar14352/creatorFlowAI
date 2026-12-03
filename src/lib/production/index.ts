@@ -49,3 +49,5 @@ export * from "./commercial-systems";
 export * from "./finops-intelligence";
 export * from "./admin-governance";
 export * from "./phase09-workspace-store";
+// Phase 11 Public Website, Onboarding & Help Center
+export * from "./public-experience";

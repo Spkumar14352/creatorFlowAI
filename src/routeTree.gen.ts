@@ -15,9 +15,13 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthCallbackRouteImport } from './routes/auth-callback'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FeaturesRouteImport } from './routes/features'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdCreativesRouteImport } from './routes/_authenticated/ad-creatives'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -42,6 +46,7 @@ import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedLinkedinPostsRouteImport } from './routes/_authenticated/linkedin-posts'
 import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
 import { Route as AuthenticatedModelStudioRouteImport } from './routes/_authenticated/model-studio'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedPromoVideosRouteImport } from './routes/_authenticated/promo-videos'
 import { Route as AuthenticatedQueueRouteImport } from './routes/_authenticated/queue'
 import { Route as AuthenticatedRepurposeRouteImport } from './routes/_authenticated/repurpose'
@@ -119,6 +124,16 @@ const FeaturesRoute = FeaturesRouteImport.update({
   path: '/features',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
@@ -132,6 +147,16 @@ const PricingRoute = PricingRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -261,6 +286,11 @@ const AuthenticatedModelStudioRoute =
     path: '/model-studio',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPromoVideosRoute =
   AuthenticatedPromoVideosRouteImport.update({
     id: '/promo-videos',
@@ -528,9 +558,13 @@ export interface FileRoutesByFullPath {
   '/auth-callback': typeof AuthCallbackRoute
   '/contact': typeof ContactRoute
   '/features': typeof FeaturesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/ad-creatives': typeof AuthenticatedAdCreativesRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -555,6 +589,7 @@ export interface FileRoutesByFullPath {
   '/linkedin-posts': typeof AuthenticatedLinkedinPostsRouteWithChildren
   '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/model-studio': typeof AuthenticatedModelStudioRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
   '/promo-videos': typeof AuthenticatedPromoVideosRoute
   '/queue': typeof AuthenticatedQueueRoute
   '/repurpose': typeof AuthenticatedRepurposeRoute
@@ -609,9 +644,13 @@ export interface FileRoutesByTo {
   '/auth-callback': typeof AuthCallbackRoute
   '/contact': typeof ContactRoute
   '/features': typeof FeaturesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/ad-creatives': typeof AuthenticatedAdCreativesRoute
   '/agents': typeof AuthenticatedAgentsRoute
@@ -634,6 +673,7 @@ export interface FileRoutesByTo {
   '/library': typeof AuthenticatedLibraryRoute
   '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/model-studio': typeof AuthenticatedModelStudioRoute
+  '/onboarding': typeof AuthenticatedOnboardingRoute
   '/promo-videos': typeof AuthenticatedPromoVideosRoute
   '/queue': typeof AuthenticatedQueueRoute
   '/repurpose': typeof AuthenticatedRepurposeRoute
@@ -690,9 +730,13 @@ export interface FileRoutesById {
   '/auth-callback': typeof AuthCallbackRoute
   '/contact': typeof ContactRoute
   '/features': typeof FeaturesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/help': typeof HelpRoute
   '/how-it-works': typeof HowItWorksRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/_authenticated/ad-creatives': typeof AuthenticatedAdCreativesRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -717,6 +761,7 @@ export interface FileRoutesById {
   '/_authenticated/linkedin-posts': typeof AuthenticatedLinkedinPostsRouteWithChildren
   '/_authenticated/marketplace': typeof AuthenticatedMarketplaceRoute
   '/_authenticated/model-studio': typeof AuthenticatedModelStudioRoute
+  '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/promo-videos': typeof AuthenticatedPromoVideosRoute
   '/_authenticated/queue': typeof AuthenticatedQueueRoute
   '/_authenticated/repurpose': typeof AuthenticatedRepurposeRoute
@@ -773,9 +818,13 @@ export interface FileRouteTypes {
     | '/auth-callback'
     | '/contact'
     | '/features'
+    | '/forgot-password'
+    | '/help'
     | '/how-it-works'
     | '/pricing'
     | '/privacy'
+    | '/refund-policy'
+    | '/reset-password'
     | '/terms'
     | '/ad-creatives'
     | '/admin'
@@ -800,6 +849,7 @@ export interface FileRouteTypes {
     | '/linkedin-posts'
     | '/marketplace'
     | '/model-studio'
+    | '/onboarding'
     | '/promo-videos'
     | '/queue'
     | '/repurpose'
@@ -854,9 +904,13 @@ export interface FileRouteTypes {
     | '/auth-callback'
     | '/contact'
     | '/features'
+    | '/forgot-password'
+    | '/help'
     | '/how-it-works'
     | '/pricing'
     | '/privacy'
+    | '/refund-policy'
+    | '/reset-password'
     | '/terms'
     | '/ad-creatives'
     | '/agents'
@@ -879,6 +933,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/marketplace'
     | '/model-studio'
+    | '/onboarding'
     | '/promo-videos'
     | '/queue'
     | '/repurpose'
@@ -934,9 +989,13 @@ export interface FileRouteTypes {
     | '/auth-callback'
     | '/contact'
     | '/features'
+    | '/forgot-password'
+    | '/help'
     | '/how-it-works'
     | '/pricing'
     | '/privacy'
+    | '/refund-policy'
+    | '/reset-password'
     | '/terms'
     | '/_authenticated/ad-creatives'
     | '/_authenticated/admin'
@@ -961,6 +1020,7 @@ export interface FileRouteTypes {
     | '/_authenticated/linkedin-posts'
     | '/_authenticated/marketplace'
     | '/_authenticated/model-studio'
+    | '/_authenticated/onboarding'
     | '/_authenticated/promo-videos'
     | '/_authenticated/queue'
     | '/_authenticated/repurpose'
@@ -1017,9 +1077,13 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   ContactRoute: typeof ContactRoute
   FeaturesRoute: typeof FeaturesRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  HelpRoute: typeof HelpRoute
   HowItWorksRoute: typeof HowItWorksRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
   ApiGenerateImageRoute: typeof ApiGenerateImageRoute
   ApiGenerateVideoClipRoute: typeof ApiGenerateVideoClipRoute
@@ -1078,6 +1142,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/how-it-works': {
       id: '/how-it-works'
       path: '/how-it-works'
@@ -1097,6 +1175,20 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1265,6 +1357,13 @@ declare module '@tanstack/react-router' {
       path: '/model-studio'
       fullPath: '/model-studio'
       preLoaderRoute: typeof AuthenticatedModelStudioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/promo-videos': {
@@ -1690,6 +1789,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLinkedinPostsRoute: typeof AuthenticatedLinkedinPostsRouteWithChildren
   AuthenticatedMarketplaceRoute: typeof AuthenticatedMarketplaceRoute
   AuthenticatedModelStudioRoute: typeof AuthenticatedModelStudioRoute
+  AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPromoVideosRoute: typeof AuthenticatedPromoVideosRoute
   AuthenticatedQueueRoute: typeof AuthenticatedQueueRoute
   AuthenticatedRepurposeRoute: typeof AuthenticatedRepurposeRoute
@@ -1736,6 +1836,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLinkedinPostsRoute: AuthenticatedLinkedinPostsRouteWithChildren,
   AuthenticatedMarketplaceRoute: AuthenticatedMarketplaceRoute,
   AuthenticatedModelStudioRoute: AuthenticatedModelStudioRoute,
+  AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPromoVideosRoute: AuthenticatedPromoVideosRoute,
   AuthenticatedQueueRoute: AuthenticatedQueueRoute,
   AuthenticatedRepurposeRoute: AuthenticatedRepurposeRoute,
@@ -1768,9 +1869,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   ContactRoute: ContactRoute,
   FeaturesRoute: FeaturesRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  HelpRoute: HelpRoute,
   HowItWorksRoute: HowItWorksRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
   ApiGenerateImageRoute: ApiGenerateImageRoute,
   ApiGenerateVideoClipRoute: ApiGenerateVideoClipRoute,

@@ -116,6 +116,7 @@ function PricingPage() {
         </section>
 
         <SubVsLifetimeCompare cycle={cycle} plans={plans} />
+        <CreditTransparencySection />
         <CreditPacksSection />
         <PricingFAQ />
 
@@ -349,6 +350,32 @@ function YesIcon() {
 }
 function NoIcon() {
   return <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-white/5 text-muted-foreground"><X className="w-3.5 h-3.5" /></span>;
+}
+
+function CreditTransparencySection() {
+  return (
+    <section className="glass rounded-3xl p-6 md:p-8 border border-border/60 space-y-6">
+      <div className="max-w-2xl">
+        <h2 className="text-2xl font-bold">How Credits &amp; Entitlements Work</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Transparent accounting built into every generation: credits move through Reserve → Settle → Auto-Refund if an AI step fails.
+        </p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-4 text-xs">
+        {[
+          { step: "1. Reserve", desc: "Required credits lock safely when a job starts so parallel requests cannot overdraw your wallet." },
+          { step: "2. Validate & Settle", desc: "Settled only after the asset or text validates; any unused reservation excess is returned immediately." },
+          { step: "3. Automatic Refund", desc: "If an external provider errors upstream, reserved credits return to your spendable balance automatically." },
+          { step: "4. Publishing Scope", desc: "Export MP4/WAV/PDF/ZIP files anytime. Live auto-publishing to external social apps awaits OAuth App Reviews." },
+        ].map((item) => (
+          <div key={item.step} className="rounded-2xl border border-border/60 bg-background/40 p-4 space-y-1.5">
+            <div className="font-semibold text-sm text-primary">{item.step}</div>
+            <p className="text-muted-foreground leading-relaxed">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 /* ---------- FAQ ---------- */

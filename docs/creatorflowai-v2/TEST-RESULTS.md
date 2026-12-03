@@ -1,16 +1,15 @@
-# CreatorFlowAI V2 — Verification & Test Results (Phase 10)
+# CreatorFlowAI V2 — Verification & Test Results (Phase 11)
 
-**Last Updated:** 2026-12-02  
+**Last Updated:** 2026-12-03  
 **Branch:** `feature/creatorflowai-v2`  
-**Execution Environment:** Windows Local Workstation, Node.js `v22.14.0`, Vite `v8.1.3` + Nitro, FFmpeg (`ffmpeg-static`) & FFprobe  
-**Actual Additional External API / Razorpay Spend:** **`INR 0 / $0`**
+**Execution Environment:** Windows Local Workstation, Node.js `v22.14.0`, Vite `v8.1.3` + Nitro, Headless Chromium (`localhost:8081`)  
+**Actual Additional External API / Email / Marketing Spend:** **`INR 0 / $0`**
 
-| Check | Exact Command | Outcome | Counts / Timing / Notes |
+| Check | Exact Command / Tool | Outcome | Counts / Timing / Notes |
 |---|---|---|---|
-| **Full Phases 03–10 Suite + 12 Media Artifacts** | `node scripts/run-phase10-tests.mjs` | **PASS (`exit 0`, `5.11s`)** | **`55` tests run · `55` passed · `0` failed · `0` skipped.** Validates Scenarios A–J, `DEF-01..05` security hardening fixes, and generates/validates all 12 real media artifacts in `.local-artifacts/phase10/` via FFprobe, PNG/JPEG headers, `%PDF-`, and `jszip`. |
-| **TypeScript Whole-Repo Type Check** | `.\node_modules\.bin\tsc.cmd --noEmit` | **PASS (`exit 0`)** | Zero TypeScript errors across client, server functions, SSR wrapper, and test suites. |
-| **Semantic ESLint (Phase 10 Hardened Files)** | `node ./node_modules/eslint/bin/eslint.js --quiet ... \| Select-String -NotMatch "prettier/prettier"` | **Verified Clean** | Zero non-prettier semantic errors across all 9 modified/added Phase 10 code & test files (`660/660` lines were repo-wide CRLF prettier formatting). |
-| **Production Build & Secret Leak Scan** | `node ./node_modules/vite/bin/vite.js build` + `.output/public` scan | **PASS (`exit 0`, `5.04s`)** | Client, SSR & Nitro Vercel-compatible bundles compiled cleanly; zero server secrets leaked into `.output/public`. |
-| **NPM Dependency Audit** | `npm audit --json` | **BLOCKED (Offline Sandbox)** | Returned `getaddrinfo ENOTFOUND registry.npmjs.org`; run once in online local shell prior to launch. |
-| **Live External Billable Smoke Tests** | N/A | **NOT EXECUTED (Awaiting Owner Cap)** | Held cleanly at `INR 0`; see `REAL-API-SMOKE-TEST-PLAN.md` (`~$0.25` est., `$1.00` max cap). |
-| **Live Browser / Multi-Browser Matrix & 2-User Staging DB** | N/A | **BLOCKED (Login / DB Migration Apply Pending)** | Interactive Firefox/Edge/Safari sessions & 2-user live Supabase RLS tests await staging migration apply + Phase 11 login UX. |
+| **Full Phases 03–11 Automated Suite** | `node scripts/run-phase11-tests.mjs` | **PASS (`exit 0`, `5.78s`)** | **`60` tests run · `60` passed · `0` failed · `0` skipped.** Covers Phases 03–10 (`55`) + Phase 11 (`5`: SEO sitemap/robots/JSON-LD, honest marketing check, open-redirect & recovery guards, onboarding idempotency, Help KB search & cross-user ticket isolation). Run strictly after final `public-shell.tsx` edit. |
+| **TypeScript Whole-Repo Type Check** | `.\node_modules\.bin\tsc.cmd --noEmit` | **PASS (`exit 0`)** | Zero compiler errors across all 33 screen routes, regenerated `routeTree.gen.ts`, and tests. Run after final edit. |
+| **Semantic ESLint (Phase 11 files)** | `node ./node_modules/eslint/bin/eslint.js --quiet ... \| Select-String -NotMatch "prettier/prettier"` | **Verified Clean** | Zero non-prettier semantic errors across all 12 Phase 11 source & test files. |
+| **Vite Production Build** | `node ./node_modules/vite/bin/vite.js build` | **PASS (`exit 0`, `6.10s`)** | Client, SSR & Nitro bundles compiled into `.output/` after final edit. |
+| **Live Browser QA (`http://localhost:8081`)** | Headless Browser Subagent (`35539c33-5e53-40e3-a053-9bbfd5fad0f2`, verified via `BROWSER_HOST_FACTS`) | **PASS (`0` console errors, `0` HTTP `>=400` errors)** | Verified Desktop (`1440×900` Dark & Light toggle) and Mobile (`390×844` drawer open) across `/`, `/features`, `/pricing`, `/help` (`"Telugu"` search filter + category filter + article reader), `/auth?mode=signin` (pw toggle -> `/forgot-password`), and `/auth?mode=signup`. Caught & fixed mid-tablet `~862px` header CTA squeeze (`DEF-09`). |
+| **Remaining Live Auth / Email / Razorpay Staging Tests** | N/A | **NOT EXECUTED / PENDING STAGING** | Authenticated `/onboarding`, email verification inbox link, password reset inbox link, and live Razorpay Test Checkout require interactive staging session + SMTP setup. |

@@ -16,7 +16,7 @@
 | **Gate 12** | Performance and accessibility | **PASS (Build/Static) / NOT TESTED (Live Browser Vitals/AT)** | `5.04s` build measured; responsive Tailwind grids & Radix primitives verified; live Playwright/axe-core & Safari/Firefox matrix pending |
 | **Gate 13** | Backup and recovery readiness | **PASS (Documented Plan)** | Written recovery runbooks & Supabase storage split documented (`BACKUP-AND-RECOVERY-PLAN.md`); restore drill pending staging |
 | **Gate 14** | Production environment configuration | **PASS (Checklist Verified)** | All `.env.local` & `.env.example` keys reconciled (`DEF-05` fixed); zero secret leaks in `.output/public` |
-| **Gate 15** | Public website and account-access screens | **NOT TESTED / SCHEDULED PHASE 11** | Public landing, onboarding, policies, and Help Center are the explicit scope of **Phase 11** |
-| **Gate 16** | Owner launch approval | **BLOCKED (Pending Owner Review)** | Awaiting owner sign-off on Smoke-Test budget, Render Worker hosting, legal policies & Phase 11 completion |
+| **Gate 15** | Public website and account-access screens | **PASS (Dev Browser & Build Verified) / BLOCKED (Legal Sign-Off & Custom SMTP Pending)** | Screens 26–33 built cleanly, `vite build` `6.10s`, `60/60` tests PASS, `localhost:8081` Dark/Light/Desktop/Mobile verified; awaits legal/GST sign-off & staging email round-trip |
+| **Gate 16** | Owner launch approval | **BLOCKED (Pending Owner Review)** | Awaiting owner sign-off on Smoke-Test budget, Render Worker hosting, legal policies & Phase 12 deployment |
 
 > **Overall Commercial Launch Verdict:** **DO NOT LAUNCH TO PAID PUBLIC CUSTOMERS YET** until **Gates 03, 05, 07, 15, and 16** move to **PASS**.
