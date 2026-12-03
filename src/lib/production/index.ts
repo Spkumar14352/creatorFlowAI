@@ -60,3 +60,6 @@ export * from "./growth-operations";
 // Phase 15 Advanced Orchestrator, Content Factory, FlowPublish V2, Engagement Inbox & Resource Delivery
 export * from "./advanced-automation";
 export * from "./social-publishing-v2";
+// Phase 16 Model Intelligence, Pricing Discrepancy Audit, Benchmarking & Migration Simulator
+export * from "./model-intelligence";
+export * from "./model-benchmarking";

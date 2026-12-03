@@ -14,6 +14,7 @@ import { promptDialog } from "@/components/prompt-dialog";
 import { AdminNativeRuntimePanel } from "@/components/admin/AdminNativeRuntimePanel";
 import { AdminCommercialControlSuite } from "@/components/admin/AdminCommercialControlSuite";
 import { AdminGrowthControlSuite } from "@/components/admin/AdminGrowthControlSuite";
+import { AdminAiCostIntelligenceSuite } from "@/components/admin/AdminAiCostIntelligenceSuite";
 
 export const Route = createFileRoute("/_authenticated/admin/")({ component: AdminPanel });
 
@@ -219,6 +220,8 @@ function AdminPanel() {
         recordedProjects={users?.reduce((a, u) => a + u.projects, 0) ?? 0}
         recordedSubscribers={users?.filter((u) => u.sub).length ?? 0}
       />
+
+      <AdminAiCostIntelligenceSuite />
 
       <AdminNativeRuntimePanel />
     </div>

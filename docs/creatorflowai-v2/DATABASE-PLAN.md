@@ -55,3 +55,12 @@ Apply only in a local Supabase instance or staging project after owner review. R
 - Creates RLS-enforced tables (`auth.uid() = user_id` owner checks & `UNIQUE (user_id, event_idempotency_key)` idempotency):
   - `content_factories`, `workflow_definitions`, `agent_task_runs`, `connected_social_accounts` (confidential tokens kept server-only), `vault_delivery_links` (`revoked` / `expires_at` enforced on public SELECT), `webhook_event_receipts`, `engagement_inbox_items`.
 - Status: **Draft SQL only — never auto-applied to production**.
+
+## Phase 16 Additive Migration (Draft Only)
+- File: [`supabase/migrations/20261202000700_phase16_cost_benchmarks.sql`](file:///d:/Work/Non-Project/APP/creatorFlowAI/supabase/migrations/20261202000700_phase16_cost_benchmarks.sql)
+- Creates RLS-enforced tables (`public.is_admin(auth.uid())` for admin tables and `auth.uid() = user_id` owner scoping for workspace reuse cache):
+  - `ai_model_pricing_versions` (`UNIQUE (model_id, effective_date, model_version)`, integer `provider_price_micro_usd`, `min_billed_floor_units`)
+  - `ai_model_benchmarks` (tracks `weighted_category_score`, `estimated_micro_usd`, `confirmed_micro_usd`, explicit `is_simulated_or_mock`)
+  - `provider_reliability_state` (`success_count`, `failure_count`, `consecutive_failures`, `uncertain_billing_holds`, `failed_expense_micro_usd`, `circuit_open`)
+  - `scoped_asset_reuse_cache` (`cache_key`, `model_id`, `model_version`, `prompt_version`, `avoided_micro_usd`, `revoked`, `expires_at`)
+- Status: **Draft SQL only — never auto-applied to production**.

@@ -23,7 +23,7 @@ import type {
   SubscriptionTier,
 } from "./contracts";
 import { findEnginesForCapability, listAllEngines } from "./engine-registry";
-import { listCatalogModels } from "./model-catalog";
+import { findCatalogModel, listCatalogModels } from "./model-catalog";
 import { checkModelLicensePermission, getManagedModelById } from "./model-manager";
 
 export type RouterEnvironment = {
@@ -39,6 +39,10 @@ export type RouterEnvironment = {
   engineFailureRates?: Record<string, number>;
   /** Optional observed median micro-USD cost per engineId for evidence-based economical routing. */
   historicalCostMicroUsd?: Record<string, number>;
+  /** Providers temporarily suspended by circuit breaker (§21 / §11). */
+  openCircuitProviders?: Record<string, boolean>;
+  /** Optional model pricing flag overrides (`false` blocks chargeable run). */
+  modelPricingKnown?: Record<string, boolean>;
 };
 
 export type RouteEngineInput = {
@@ -101,6 +105,16 @@ export function evaluateEngineAvailability(
   }
 
   if (engine.isExternalPaidApi) {
+    const circuitOpen = Object.entries(env.openCircuitProviders ?? {}).some(
+      ([k, v]) => Boolean(v) && k.toLowerCase() === engine.provider.toLowerCase(),
+    );
+    if (circuitOpen) {
+      return {
+        ready: false,
+        isMock: false,
+        reason: `${engine.provider} circuit breaker is open due to recent failures/uncertain billing.`,
+      };
+    }
     const missing = engine.envKeysRequired.filter((k) => !env.envPresent[k]);
     if (missing.length > 0) {
       return {
@@ -272,10 +286,24 @@ export function routeProductionEngine(
       }
       const av = evaluateEngineAvailability(eng, env);
       if (av.ready) {
+        const chosenModel = resolveModelId(eng, req.preferredModelId);
+        const catModel = findCatalogModel(chosenModel);
+        if (env.modelPricingKnown?.[chosenModel] === false || catModel?.pricingKnown === false) {
+          return {
+            ok: false,
+            error: {
+              code: "budget_exceeded",
+              message: `Verified provider pricing is unavailable for "${chosenModel}"; chargeable execution blocked.`,
+              retryable: false,
+              provider: eng.provider,
+            },
+            alternatives: allAlternatives,
+          };
+        }
         return {
           ok: true,
           selectedEngine: eng,
-          selectedModelId: resolveModelId(eng, req.preferredModelId),
+          selectedModelId: chosenModel,
           modeUsed: "premium_api",
           qualityStrategy: req.qualityStrategy,
           isMock: false,
@@ -333,10 +361,15 @@ export function routeProductionEngine(
     }
     const av = evaluateEngineAvailability(eng, env);
     if (av.ready) {
+      const chosenModel = resolveModelId(eng, req.preferredModelId);
+      const catModel = findCatalogModel(chosenModel);
+      if (eng.isExternalPaidApi && (env.modelPricingKnown?.[chosenModel] === false || catModel?.pricingKnown === false)) {
+        continue;
+      }
       return {
         ok: true,
         selectedEngine: eng,
-        selectedModelId: resolveModelId(eng, req.preferredModelId),
+        selectedModelId: chosenModel,
         modeUsed: "smart_hybrid",
         qualityStrategy: req.qualityStrategy,
         isMock: av.isMock,
