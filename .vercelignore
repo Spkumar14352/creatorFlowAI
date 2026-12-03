@@ -1,0 +1,12 @@
+# CreatorFlowAI V2 — Vercel Upload Exclusions (Stage 12C Hygiene)
+.env.local
+.env.*.local
+.local-artifacts/
+design-references/
+docs/
+tests/
+scripts/
+*.bak
+*.log
+.DS_Store
+Thumbs.db

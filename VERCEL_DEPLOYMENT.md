@@ -107,3 +107,11 @@ The app runs independently on localhost & Vercel today; these lightweight build/
 3. Build locally (`npm run build`) -> verifies Nitro `.output/` (`5.04s`) before preview deploy (`npx vercel` for preview, `npx vercel --prod` ONLY after passing all Launch Gates in `LAUNCH-GATE-STATUS.md`).
 4. Note Vercel Serverless Constraints: Free/Hobby plans cap function duration more tightly than Pro; full multi-scene H.264 MP4 composition MUST run on an off-serverless `RENDER_WORKER_URL` container regardless of Vercel tier.
 5. **Phase 11 Auth Redirect Allowlist (Supabase Dashboard -> Authentication -> URL Configuration):** Ensure Redirect URLs include both `<preview-url>/auth-callback`, `<preview-url>/reset-password`, `<prod-url>/auth-callback`, and `<prod-url>/reset-password` (matching `localhost:8081` dev routes). Configure custom domain SMTP before opening public registrations.
+
+---
+
+## 7. Phase 12 Stage 12A/12B Updates (`DEF-11`, `.vercelignore` & Stop Boundary)
+
+1. **`DEF-11` SSR Public Env Fallback:** `listPricingPlans` (`src/lib/pricing.functions.ts`), `requireSupabaseAuth` (`src/integrations/supabase/auth-middleware.ts`), `getUserIdFromRequest` (`src/lib/route-auth.server.ts`), and `createSupabaseAdminClient` URL (`src/integrations/supabase/client.server.ts`) fall back cleanly to `import.meta.env.VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` if server `process.env` mirrors are missing during Vercel SSR, while `SUPABASE_SERVICE_ROLE_KEY` remains strictly `process.env`-only.
+2. **Upload Hygiene (`.vercelignore`):** Excludes `.env.local`, `.env.*.local`, `.local-artifacts/`, `design-references/`, `docs/`, `tests/`, `scripts/`, `*.bak`, and `*.log` from Vercel deployments.
+3. **Current Workspace CLI Status:** `vercel` CLI is not installed globally and `.vercel/project.json` is not yet linked locally. Run `npx vercel login` and `npx vercel link` and configure Vercel Environment Variables (`docs/creatorflowai-v2/PRODUCTION-ENVIRONMENT-CHECKLIST.md`) only after owner approval for Stage 12C.

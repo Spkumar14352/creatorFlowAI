@@ -1,14 +1,16 @@
-# CreatorFlowAI V2 — Backup, Recovery & Disaster Continuity Plan (§30)
+# CreatorFlowAI V2 — Backup, Recovery & Disaster Continuity Plan (Stage 12B)
 
 ## 1. Coverage Matrix & Limitations
+
 | Asset / Data Class | Primary Store | Backup Mechanism & Frequency | Retention / Limitation |
 |---|---|---|---|
-| **Source Code & Migrations** | Local Git (`feature/creatorflowai-v2`, `main`) | Local commits before every phase (`b32c5b5` -> Phase 10 commit) + optional remote backup when approved | **Always export `.env.local` securely separately** (never committed) |
-| **PostgreSQL Schema & Records** | Supabase Postgres (`xjqbhktzhhivbpgnqwgm`) | Supabase automated daily backups (Free/Pro tier dependent) + manual `pg_dump` schema/data snapshot prior to migration apply | Verify current Supabase plan supports Point-in-Time Recovery (PITR) before commercial launch; **Postgres dumps do NOT cover Object Storage files** |
-| **Media & Render Buckets** | Supabase Storage (`renders`, private user buckets) | Cross-region bucket sync / periodic R2 or S3 object replication script before public scale | Must be backed up independently of PostgreSQL backups |
-| **Secrets & Credentials** | Password manager / Vercel encrypted env + `.env.local` | Encrypted offline vault (KeePass / 1Password) | Never store unencrypted keys in docs or zips |
+| **Source Code & Migrations** | Local Git (`feature/creatorflowai-v2`, `main`) | Local commits after every phase (`b32c5b5` -> `bb0fdb2` -> `aa5f5b6` -> Stage 12A/12B local commit) | **Always back up `.env.local` separately** (never committed; excluded in `.vercelignore`) |
+| **PostgreSQL Schema & Records** | Supabase Postgres (`xjqbhktzhhivbpgnqwgm`) | Manual `pg_dump` before applying `20261202000100..0400` + Supabase daily automated backups | **Verify Supabase Pro PITR** before commercial paid launch (Free tier lacks PITR) |
+| **Media & Render Buckets** | Supabase Storage (`renders`, private buckets) | Periodic cross-region R2/S3 bucket sync script required before scale | Postgres dumps **do NOT include** Storage object binaries |
+| **Secrets & Keys** | Vercel Encrypted Env + `.env.local` | Encrypted offline vault (KeePass / 1Password) | Zero secrets allowed in docs, builds, or logs |
 
-## 2. Recovery & Rollback Procedures
-- **Application Rollback (Vercel):** Promote previous verified immutable deployment via Vercel Dashboard -> Deployments -> Instant Rollback (zero git history rewrite).
-- **Database Migration Rollback:** Every Phase 03–09 migration includes additive/idempotent DDL (`IF NOT EXISTS`) and embedded rollback SQL comments in `20261202000100_phase03_production_foundation.sql`. Always snapshot Postgres prior to running `supabase db push` in production.
-- **Worker Failure Recovery:** `ProductionJobQueue` & `generation_jobs` track stale worker leases (`worker_lease_expires_at`); unresponsive render containers automatically release stale claims after lease expiry without double-charging credits (`reserve_credits` idempotency).
+## 2. Recovery & Rollback Drills
+
+1. **Application Rollback (Vercel):** Vercel Dashboard -> Deployments -> Promote previous verified build (`< 60s`). Never rewrite pushed Git history (`AGENTS.md`).
+2. **Pre-Migration Database Restore Protocol (Before Stage 12C DB Push):** Run `pg_dump --schema-only` & `pg_dump --data-only` backup, test restore cleanly against scratch schema, then execute `supabase/migrations/20261202000100..0400` (`IF NOT EXISTS` additive DDL).
+3. **Worker Crash Recovery:** `ProductionJobQueue` automatically releases expired `worker_lease_expires_at` jobs and triggers idempotent `refund_credits`.

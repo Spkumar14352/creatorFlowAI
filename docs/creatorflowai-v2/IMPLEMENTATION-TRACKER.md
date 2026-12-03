@@ -1,4 +1,4 @@
-# CreatorFlowAI V2 — Implementation Tracker (Phase 11 Update)
+# CreatorFlowAI V2 — Implementation Tracker (Phase 12 Stage 12A/12B Update)
 
 **Last Updated:** 2026-12-03  
 **Branch:** `feature/creatorflowai-v2` (from `main` `a6d8969`)
@@ -11,5 +11,6 @@
 | **08** | Generation Queue & Export Center (Screen 20), Approval & Publishing Studio (Screen 21), FlowPublish & Analytics (Screen 22) | **Complete Within Scope** | Commit `d6518a7` |
 | **09** | Commercial Systems, Pricing, Credits, Billing (Screen 24) & Admin FinOps/RBAC (Screen 25) | **Complete Within Scope** | Commit `b32c5b5` |
 | **10** | Production Validation, Security Hardening (`DEF-01..05`) & Deployment Readiness | **Complete Within Scope** | Commit `bb0fdb2`; 12 FFprobe media artifacts |
-| **11** | **Public Website (`/`), Features (`/features`), Pricing (`/pricing`), Help Center (`/help`), Auth & Recovery (`/auth`, `/forgot-password`, `/reset-password`), Onboarding (`/onboarding`) & Refund Policy (`/refund-policy`)** | **Complete Within Scope** | `60/60` tests PASS (`INR 0`), `tsc` PASS, semantic ESLint clean, `vite build` `6.10s`, live `localhost:8081` Desktop & Mobile verified; stopped before Phase 12 |
-| **12** | Final Vercel Deployment & Controlled Commercial Launch | **Next Milestone (Pending Owner Approval)** | Do not deploy or push without explicit approval |
+| **11** | Public Website (`/`), Features, Pricing, Help Center, Auth & Recovery, Onboarding & Refund Policy (Screens 26–33) | **Complete Within Scope** | Commit `aa5f5b6`; `60/60` tests PASS, Chromium QA PASS |
+| **12A / 12B** | **Final Readiness, `/pricing` Root Cause Fix (`DEF-11`, `DEF-12`), `.vercelignore` & Infrastructure Prep** | **Complete Within Scope (`INR 0`)** | `63/63` tests PASS (`6517.47ms`), `tsc` exit `0`, semantic ESLint exit `0`, `vite build` `5.52s`, all Stage 12A/12B docs authored |
+| **12C–12F** | **Preview Deploy, Production Deploy, Private Beta (`3–5` Creators) & Public Commercial Launch** | **STOPPED — PENDING OWNER APPROVAL** | Requires Vercel CLI link, Vercel Env sync, DB migration apply, Render Worker provisioning & `$1.00` Smoke Test sign-off |

@@ -1,22 +1,22 @@
-# CreatorFlowAI V2 — Session Handoff (Phase 11)
+# CreatorFlowAI V2 — Session Handoff (Phase 12 Stage 12A & Stage 12B)
 
 **Last Updated:** 2026-12-03  
 **Branch:** `feature/creatorflowai-v2` (from `main` `a6d8969`)  
-**Completed Milestone:** **Phase 11 — Public Website, Authentication, Onboarding and Customer Experience** (Stopped cleanly before Phase 12 for owner review)
+**Completed Scope:** **Phase 12 — Stages 12A & 12B** (`INR 0 / $0` additional spend; stopped cleanly before Stage 12C)
 
-## Phase 11 Key Deliverables
-- **Core Public Experience & SEO (`src/lib/production/public-experience.ts`, `src/components/public-shell.tsx`, `public/sitemap.xml`, `public/robots.txt`, `src/routes/__root.tsx`):**
-  - Unified `PublicShell` (`by ProdXStore`, theme switcher, `lg:` tablet-safe navbar + mobile drawer, authenticated `Open Workspace` CTA, legal footer).
-  - Removed invented testimonial widgets from `index.tsx` and aligned marketing & `/features` badges strictly with Phase 10 `PRODUCTION-FEATURE-AVAILABILITY.md` (`DEF-08` fixed).
-- **Screens 26–33 Implemented & Integrated:**
-  - Screen 26 (`index.tsx`): Hero (`From Idea to Ready-to-Publish Content.`), JSON-LD, workflow, EN/TE/HI Visual Master, capabilities, use cases, transparency, FAQs & CTA.
-  - Screen 27/28 (`auth.tsx`): Preserved Supabase + Google OAuth, added eye password toggle, `Forgot password?`, confirm password, legal checkbox, anti-enumeration messages & smart onboarding redirect.
-  - Screen 29 (`pricing.tsx`): Added Reserve -> Settle -> Auto-Refund credit clarity section cleanly alongside authoritative catalog & Razorpay flow.
-  - Screen 30 (`features.tsx`): 5 verified feature categories mapped to honest status badges.
-  - Screen 31 (`_authenticated/onboarding.tsx`): 6-step idempotent creator onboarding flow.
-  - Screen 32 (`forgot-password.tsx`, `reset-password.tsx`): Secure recovery request + session-validated password reset.
-  - Screen 33 (`help.tsx`) & Legal (`refund-policy.tsx`): Searchable Knowledge Base (6 articles/categories), helpful votes & owner-scoped support tickets bridged to `sendSupportChat`.
-- **Verification & Documentation:** `60/60` automated tests (`5.78s`), `tsc --noEmit` exit `0`, semantic ESLint clean, `vite build` `6.10s`, live Chromium `localhost:8081` verified, and all 25 Phase 11 docs updated.
+## Summary of Stage 12A & 12B Deliverables
 
-## Next Milestone (Pending Owner Approval)
-- **Phase 12 — Final Vercel Deployment and Controlled Commercial Launch** (do not proceed or deploy without explicit approval).
+1. **Deployed `/pricing` Error Diagnosed & Fixed Locally (`DEF-11`):**
+   - Root cause documented in `PRICING-ERROR-ROOT-CAUSE.md`: `creator-flow-ai-lake.vercel.app/pricing` failed in SSR because `env-error.ts:53` fired when server functions read only `process.env.SUPABASE_*` without falling back to Nitro/Vite's inlined `import.meta.env.VITE_SUPABASE_*`. Verified SQL `pricing_plans` grants anonymous `SELECT`.
+   - Updated `src/lib/pricing.functions.ts`, `src/integrations/supabase/auth-middleware.ts`, `src/lib/route-auth.server.ts`, and `src/integrations/supabase/client.server.ts` while preserving `SUPABASE_SERVICE_ROLE_KEY` as **`process.env`-only**.
+2. **Marketing Honesty Fix (`DEF-12`) & Deployment Hygiene:**
+   - Updated `src/routes/how-it-works.tsx` Step 04 copy to accurately reflect staged OAuth review status.
+   - Created `.vercelignore` excluding `.env.local`, `.local-artifacts/`, `docs/`, `tests/`, `scripts/`, `design-references/`, backups, and logs.
+3. **Sequential Verification Completed Cleanly:**
+   - `tsc --noEmit` PASS (`0`), targeted ESLint PASS (`0`), `vite build` PASS (`5.52s`), `node scripts/run-phase12-tests.mjs` PASS (`63/63` tests, `0` failed, `0` skipped, `6517.47ms`).
+4. **Full Stage 12A/12B Operational Documentation Pack Authored:**
+   - Covers Infrastructure Register, Vercel Env Checklist, Deployment Runbook, Render Worker Plan, Capped `$1.00` Smoke Test Plan, Razorpay Live Migration Plan, Private Beta Plan, Monitoring/Incident Runbooks, 20-Gate Status, and Consolidated Owner Action Register.
+
+## Stop Boundary — Next Stages Pending Owner Approval
+
+- **Do NOT** run `npx vercel`, `npx vercel --prod`, `git push`, `supabase db push`, paid AI calls, or switch Razorpay to Live Mode until the owner reviews `OWNER-ACTION-REGISTER.md` and approves Stages 12C–12F.

@@ -39,8 +39,8 @@ const STEPS = [
   {
     icon: Download,
     n: "04",
-    title: "Edit, export, publish",
-    body: "Real-time editors for slides, thumbnails and posts. Export as MP4, PDF, ZIP or PNG. Publish directly to Instagram, Facebook and YouTube, or schedule for later.",
+    title: "Edit, review & export",
+    body: "Non-destructive timeline, slide, thumbnail, audio, and subtitle editors. Lock exact approval versions and export MP4, PDF, ZIP, or PNG bundles cleanly (external social auto-publishing remains staged for official OAuth reviews).",
   },
 ];
 
