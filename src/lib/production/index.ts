@@ -57,3 +57,6 @@ export * from "./ai-optimization";
 // Phase 14 Customer Acquisition, Organic Growth, SEO/Blog, Inactive Referrals/Affiliates & Growth Simulator
 export * from "./growth-strategy";
 export * from "./growth-operations";
+// Phase 15 Advanced Orchestrator, Content Factory, FlowPublish V2, Engagement Inbox & Resource Delivery
+export * from "./advanced-automation";
+export * from "./social-publishing-v2";

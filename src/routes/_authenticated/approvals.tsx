@@ -22,7 +22,9 @@ import {
   evaluatePublishingQaChecklist,
   convertLocalSlotToUtcIso,
   pushEcosystemNotification,
+  createEngagementInboxStore,
   type SocialPlatformId,
+  type EngagementInboxItem,
 } from "@/lib/production";
 
 export const Route = createFileRoute("/_authenticated/approvals")({
@@ -35,12 +37,16 @@ export const Route = createFileRoute("/_authenticated/approvals")({
   component: ApprovalAndPublishingPage,
 });
 
-type Tab = "approval" | "studio" | "calendar" | "accounts" | "matrix";
+type Tab = "approval" | "studio" | "calendar" | "accounts" | "matrix" | "inbox";
+
+const inboxStore = createEngagementInboxStore();
 
 function ApprovalAndPublishingPage() {
   const [ws, setWs] = useState(() => readPhase08Workspace());
   const [tab, setTab] = useState<Tab>("approval");
   const [calView, setCalView] = useState<"month" | "list">("list");
+  const [inboxItems, setInboxItems] = useState<EngagementInboxItem[]>([]);
+  const [simComment, setSimComment] = useState("Loved this! Commenting TOOLS for the resource pack.");
 
   // Schedule edit state for active draft
   const activePost = ws.publishingPosts[0];
@@ -173,6 +179,7 @@ function ApprovalAndPublishingPage() {
           { id: "calendar", label: "Publishing Calendar" },
           { id: "accounts", label: `Mock Accounts (${ws.connections.length})` },
           { id: "matrix", label: "Platform Capability Matrix" },
+          { id: "inbox", label: `Engagement Inbox (${inboxItems.length})` },
         ].map((t) => (
           <button
             key={t.id}
@@ -373,6 +380,95 @@ function ApprovalAndPublishingPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {/* Tab 6: Phase 15 Engagement Management Inbox (Human-Approved Replies Only) */}
+      {tab === "inbox" && (
+        <div className="glass rounded-2xl p-5 border border-border space-y-4 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-semibold text-sm">Audience Engagement Inbox (Sandbox Mock Events)</h3>
+              <p className="text-muted-foreground">
+                Comments pass prompt-injection sanitization and deterministic keyword checks cleanly; AI never auto-publishes replies.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                value={simComment}
+                onChange={(e) => setSimComment(e.target.value)}
+                className="input-base text-xs w-64"
+                placeholder="Simulate comment with keyword..."
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const res = inboxStore.ingestWebhookComment({
+                    workspaceId: "ws_local",
+                    eventIdempotencyKey: `evt_${Date.now()}`,
+                    eventTimestampSec: Math.floor(Date.now() / 1000),
+                    signatureValid: true,
+                    platform: selectedPlatform,
+                    commenterHandle: "@creator_viewer",
+                    rawCommentText: simComment,
+                    keywords: ["TOOLS", "PROMPT", "GUIDE", "PDF", "AI"],
+                    approvedResourceUrl: "https://creatorflowai.prodxstore.com/use-cases",
+                  });
+                  if (res.accepted) {
+                    setInboxItems(inboxStore.listWorkspaceInbox("ws_local"));
+                    toast.success("Simulated event ingested (0 external messages sent).");
+                  }
+                }}
+                className="rounded-xl gradient-primary text-white px-3 py-2 font-semibold"
+              >
+                Simulate Event
+              </button>
+            </div>
+          </div>
+
+          {inboxItems.length === 0 ? (
+            <div className="rounded-xl border border-border/60 p-4 text-muted-foreground">
+              No real customer comments recorded. Use <strong>Simulate Event</strong> above to test keyword matching and approval gates locally.
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {inboxItems.map((item) => (
+                <div key={item.inboxId} className="rounded-xl border border-border p-3 flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-1 max-w-2xl">
+                    <div className="font-semibold">
+                      {item.platform.toUpperCase()} · {item.commenterHandle} · Keyword: {item.matchedKeyword ?? "none"} · {item.status}
+                    </div>
+                    <div className="text-muted-foreground">Comment: &ldquo;{item.sanitizedCommentText}&rdquo;</div>
+                    <div className="text-emerald-300">Draft Reply ({item.deliveryChannel}): {item.draftReply}</div>
+                  </div>
+                  {item.status === "pending_review" && (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          inboxStore.reviewInboxItem({ workspaceId: "ws_local", inboxId: item.inboxId, decision: "approve" });
+                          setInboxItems(inboxStore.listWorkspaceInbox("ws_local"));
+                        }}
+                        className="rounded-lg bg-emerald-600 text-white px-2.5 py-1 font-medium"
+                      >
+                        Approve Draft
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          inboxStore.reviewInboxItem({ workspaceId: "ws_local", inboxId: item.inboxId, decision: "reject" });
+                          setInboxItems(inboxStore.listWorkspaceInbox("ws_local"));
+                        }}
+                        className="rounded-lg border border-border px-2.5 py-1 font-medium"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

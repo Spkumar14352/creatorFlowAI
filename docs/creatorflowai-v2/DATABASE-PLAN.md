@@ -49,3 +49,9 @@ Apply only in a local Supabase instance or staging project after owner review. R
 - Creates RLS-enforced tables (`public.is_admin(auth.uid())` for admin tables, owner-scoped read-only for referrals/affiliates, public SELECT only when published & admin-approved for `marketing_articles` / `customer_testimonials`):
   - `marketing_campaigns`, `marketing_articles`, `marketing_leads`, `email_suppressions`, `referral_codes` (`program_active DEFAULT FALSE`), `referral_events` (`CHECK (referrer_user_id <> referred_user_id)`), `affiliate_profiles`, `affiliate_conversions` (`pending_payout_disabled`), `attribution_events`, `customer_testimonials`.
 - Status: **Draft SQL only — never auto-applied to production**.
+
+## Phase 15 Additive Migration (Draft Only)
+- File: `supabase/migrations/20261202000600_phase15_automation_publishing.sql`
+- Creates RLS-enforced tables (`auth.uid() = user_id` owner checks & `UNIQUE (user_id, event_idempotency_key)` idempotency):
+  - `content_factories`, `workflow_definitions`, `agent_task_runs`, `connected_social_accounts` (confidential tokens kept server-only), `vault_delivery_links` (`revoked` / `expires_at` enforced on public SELECT), `webhook_event_receipts`, `engagement_inbox_items`.
+- Status: **Draft SQL only — never auto-applied to production**.

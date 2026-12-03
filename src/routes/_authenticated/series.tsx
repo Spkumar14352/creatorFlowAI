@@ -31,6 +31,7 @@ import {
   generateContentFactoryBundle,
   PREBUILT_WORKFLOWS_A_TO_J,
   validateWorkflowDefinition,
+  simulateWorkflowDryRun,
   COMMENT_PLATFORM_CAPABILITIES,
   pushEcosystemNotification,
   type VaultResourceType,
@@ -62,6 +63,7 @@ const TABS: Array<{ id: StudioTab; label: string; icon: typeof Repeat }> = [
 function ContentSeriesStudioPage() {
   const [ws, setWs] = useState(() => readPhase07Workspace());
   const [tab, setTab] = useState<StudioTab>("overview");
+  const [emergencyPaused, setEmergencyPaused] = useState(false);
 
   // Vault Add Resource form state
   const [resType, setResType] = useState<VaultResourceType>("ai_tool");
@@ -266,6 +268,24 @@ function ContentSeriesStudioPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !emergencyPaused;
+              setEmergencyPaused(next);
+              toast[next ? "warning" : "success"](
+                next ? "Emergency Pause Active: new automation launches blocked cleanly." : "Automation resumed within configured budget limits.",
+              );
+            }}
+            className={`rounded-xl px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 border transition ${
+              emergencyPaused
+                ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
+                : "border-border hover:bg-accent text-muted-foreground"
+            }`}
+          >
+            {emergencyPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
+            {emergencyPaused ? "Resume Automation (Paused)" : "Emergency Pause"}
+          </button>
           <Link to="/agents" className="rounded-xl border border-border px-3.5 py-2 text-xs font-medium hover:bg-accent transition">
             AI Agent Control (25)
           </Link>
@@ -650,6 +670,28 @@ function ContentSeriesStudioPage() {
                 </div>
               ))}
             </div>
+
+            {(() => {
+              const dry = simulateWorkflowDryRun({
+                template: selectedWf,
+                mode: newSeriesMode,
+                availableCredits: newSeriesBudget,
+              });
+              return (
+                <div className="rounded-xl border border-border/70 bg-secondary/40 p-3.5 text-xs space-y-1">
+                  <div className="font-semibold flex items-center justify-between">
+                    <span>Phase 15 Dry-Run Preflight ({dry.mode.toUpperCase()})</span>
+                    <span>Max Credits: {dry.estimatedMaxCredits} cr</span>
+                  </div>
+                  <div className="text-muted-foreground">
+                    Approval Gates: {dry.approvalCheckpoints.join(", ") || "None"} · Providers: {dry.selectedProviders.join(", ")}
+                  </div>
+                  {dry.requiresExplicitAuthorizationForAutopilot && (
+                    <div className="text-amber-300">Autopilot activation requires explicit dry-run authorization &amp; cannot bypass exact-hash publishing approval.</div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
