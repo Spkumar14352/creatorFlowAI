@@ -23,7 +23,7 @@ import type {
   SubscriptionTier,
 } from "./contracts";
 import { findEnginesForCapability, listAllEngines } from "./engine-registry";
-import { listCatalogModels } from "./model-catalog";
+import { findCatalogModel, listCatalogModels } from "./model-catalog";
 import { checkModelLicensePermission, getManagedModelById } from "./model-manager";
 
 export type RouterEnvironment = {
@@ -35,6 +35,14 @@ export type RouterEnvironment = {
   allowLiveExternalApis: boolean;
   /** True when safe deterministic mocks are permitted during dev/test. */
   allowMockEngines: boolean;
+  /** Optional observed failure rates per engineId (0..1); >0.25 downranks degraded engines. */
+  engineFailureRates?: Record<string, number>;
+  /** Optional observed median micro-USD cost per engineId for evidence-based economical routing. */
+  historicalCostMicroUsd?: Record<string, number>;
+  /** Providers temporarily suspended by circuit breaker (§21 / §11). */
+  openCircuitProviders?: Record<string, boolean>;
+  /** Optional model pricing flag overrides (`false` blocks chargeable run). */
+  modelPricingKnown?: Record<string, boolean>;
 };
 
 export type RouteEngineInput = {
@@ -97,6 +105,16 @@ export function evaluateEngineAvailability(
   }
 
   if (engine.isExternalPaidApi) {
+    const circuitOpen = Object.entries(env.openCircuitProviders ?? {}).some(
+      ([k, v]) => Boolean(v) && k.toLowerCase() === engine.provider.toLowerCase(),
+    );
+    if (circuitOpen) {
+      return {
+        ready: false,
+        isMock: false,
+        reason: `${engine.provider} circuit breaker is open due to recent failures/uncertain billing.`,
+      };
+    }
     const missing = engine.envKeysRequired.filter((k) => !env.envPresent[k]);
     if (missing.length > 0) {
       return {
@@ -268,10 +286,24 @@ export function routeProductionEngine(
       }
       const av = evaluateEngineAvailability(eng, env);
       if (av.ready) {
+        const chosenModel = resolveModelId(eng, req.preferredModelId);
+        const catModel = findCatalogModel(chosenModel);
+        if (env.modelPricingKnown?.[chosenModel] === false || catModel?.pricingKnown === false) {
+          return {
+            ok: false,
+            error: {
+              code: "budget_exceeded",
+              message: `Verified provider pricing is unavailable for "${chosenModel}"; chargeable execution blocked.`,
+              retryable: false,
+              provider: eng.provider,
+            },
+            alternatives: allAlternatives,
+          };
+        }
         return {
           ok: true,
           selectedEngine: eng,
-          selectedModelId: resolveModelId(eng, req.preferredModelId),
+          selectedModelId: chosenModel,
           modeUsed: "premium_api",
           qualityStrategy: req.qualityStrategy,
           isMock: false,
@@ -296,14 +328,28 @@ export function routeProductionEngine(
     };
   }
 
-  // smart_hybrid mode: prefer native/mock first when economical; only allow external paid if explicitly approved
+  // smart_hybrid mode: prefer healthy, verified-economical engines; only allow external paid if explicitly approved
   const sortedHybrid = [...pool].sort((a, b) => {
     if (req.preferredEngineId === a.id) return -1;
     if (req.preferredEngineId === b.id) return 1;
+
+    const failA = (env.engineFailureRates?.[a.id] ?? 0) > 0.25 ? 1 : 0;
+    const failB = (env.engineFailureRates?.[b.id] ?? 0) > 0.25 ? 1 : 0;
+    if (failA !== failB) return failA - failB;
+
     if (req.qualityStrategy === "full_cinematic" && a.isExternalPaidApi !== b.isExternalPaidApi) {
       return a.isExternalPaidApi ? -1 : 1;
     }
-    return Number(a.isExternalPaidApi) - Number(b.isExternalPaidApi);
+
+    const paidDiff = Number(a.isExternalPaidApi) - Number(b.isExternalPaidApi);
+    if (paidDiff !== 0) return paidDiff;
+
+    const costA = env.historicalCostMicroUsd?.[a.id];
+    const costB = env.historicalCostMicroUsd?.[b.id];
+    if (typeof costA === "number" && typeof costB === "number" && costA !== costB) {
+      return costA - costB;
+    }
+    return 0;
   });
 
   for (const eng of sortedHybrid) {
@@ -315,10 +361,15 @@ export function routeProductionEngine(
     }
     const av = evaluateEngineAvailability(eng, env);
     if (av.ready) {
+      const chosenModel = resolveModelId(eng, req.preferredModelId);
+      const catModel = findCatalogModel(chosenModel);
+      if (eng.isExternalPaidApi && (env.modelPricingKnown?.[chosenModel] === false || catModel?.pricingKnown === false)) {
+        continue;
+      }
       return {
         ok: true,
         selectedEngine: eng,
-        selectedModelId: resolveModelId(eng, req.preferredModelId),
+        selectedModelId: chosenModel,
         modeUsed: "smart_hybrid",
         qualityStrategy: req.qualityStrategy,
         isMock: av.isMock,

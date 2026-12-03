@@ -154,7 +154,7 @@ export const FEATURES: FeatureDef[] = [
   {
     id: "connections",
     label: "Connections (auto-publish)",
-    paths: ["/connections"],
+    paths: ["/connections", "/approvals"],
     defaultTier: "creator",
     group: "page",
   },

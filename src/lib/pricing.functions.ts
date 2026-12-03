@@ -62,8 +62,12 @@ function mapRow(r: Record<string, unknown>): PricingPlan {
 
 /** Public list of active plans — used by the landing + pricing pages. */
 export const listPricingPlans = createServerFn({ method: "GET" }).handler(async () => {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || metaEnv?.VITE_SUPABASE_URL;
+  const key =
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    metaEnv?.VITE_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {
     const { createMissingSupabaseEnvError } = await import("@/integrations/supabase/env-error");
     const missing = [...(!url ? ["SUPABASE_URL"] : []), ...(!key ? ["SUPABASE_PUBLISHABLE_KEY"] : [])];

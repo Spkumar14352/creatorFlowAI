@@ -6,12 +6,13 @@ import { createFileRoute } from "@tanstack/react-router";
 
 async function authorized(request: Request): Promise<boolean> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { timingSafeSecretMatch } = await import("@/lib/route-auth.server");
   const given = request.headers.get("x-cron-secret")
     ?? request.headers.get("authorization")?.replace(/^Bearer\s+/i, "")
     ?? "";
   if (!given) return false;
   const envSecret = process.env.PUBLISH_CRON_SECRET;
-  if (envSecret && envSecret.length >= 16 && given === envSecret) return true;
+  if (envSecret && envSecret.length >= 16 && timingSafeSecretMatch(given, envSecret)) return true;
   const { data, error } = await supabaseAdmin.rpc("verify_publish_cron_secret" as never, { _secret: given } as never);
   return !error && data === true;
 }

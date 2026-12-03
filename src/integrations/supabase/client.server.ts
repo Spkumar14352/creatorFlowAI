@@ -31,7 +31,8 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
 }
 
 function createSupabaseAdminClient() {
-  const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+  const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || metaEnv?.VITE_SUPABASE_URL;
   const legacyServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const newSecretKey = process.env.SUPABASE_SECRET_KEY;
   const resolvedAdminKey = legacyServiceRoleKey || newSecretKey;

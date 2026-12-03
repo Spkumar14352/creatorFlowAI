@@ -1,14 +1,8 @@
-# CreatorFlowAI V2 — Development Roadmap (Phase 06A Strategy Alignment)
+# CreatorFlowAI V2 — Development Roadmap (Phase 15 Update)
 
 | Phase | Scope | Status | Gate / Review |
 |---|---|---|---|
-| **00** | Baseline audit, safe branch, inventory, risk register | **Complete** | Approved |
-| **01** | Design system tokens, Light/Dark/System themes, Shell & Screen 01 | **Complete** | Commit `cf702c0` |
-| **02** | Core Creator Workspace: Screens 02 (`/create`), 03 (`/projects`), 04 (`/assistant`) | **Complete** | Commit `4d6b0dd` |
-| **03** | Production Foundation, Model Catalog, 15-Engine Registry, Engine Router, Cost/Ledger, Queue, DAG & FFmpeg PoC | **Complete** | Commit `2dd0902` |
-| **04** | AI Content Production Studios: Screens 05, 06, 07, 08, 10, 11 + 3-Scene FFmpeg PoC | **Complete** | Commit `0f1df66` |
-| **05** | Professional Editing & Reusable Visual Master: Screens 09, 12, 13, 14, 15 + Media Artifacts A–F | **Complete** | Commit `8fc7302` |
-| **06** | Native AI Infrastructure, Adapters, License Guard & Worker Foundation | **Preserved** | Commit `4e3767c` |
-| **06A** | **API-First Production Strategy & Native-Ready Architecture** (Defer local heavy model downloads; audit OpenRouter, fal.ai, Supabase, Razorpay; enforce Vercel & cost controls) | **Complete Within Scope** | **Current milestone — Stop for owner review** |
-| **07** | Content Management, Virtual Vault, Series & Automation Studio, Workflows A–J, Screen 23 AI Agent Control Center | **Complete Within Scope** | Commit `fd72e07` |
-| **08–10** | Generation Queue/Export Center, Publishing Channels, Commercial Billing & Final Production QA | Planned | Pending Owner Approval |
+| **00–14** | Full 33 Screens, Core Engines, Commercial, Public SEO/Blog, Stabilization & Organic Growth | **Complete Locally** | Commits `cf702c0`..`33672aa` |
+| **15** | **Advanced Orchestrator, Content Factory (30-Episode Vault Series), Dry-Run Modes, Emergency Kill Switch, Multilingual Master Factory, Deterministic Repurposing, PKCE Social Vault, Webhook/Engagement Inbox & Resource Portal** | **Complete Within Scope (`INR 0`)** | Commit `559f078`; `77/77` tests PASS, `vite build` `4.17s` |
+| **16** | **AI Model Intelligence Registry, `DISC-01` Pricing Audit (`5.6s` Floor), Engine Router V2, Category Weighted Benchmarks (`$0.45` Cap Proposed), Scoped Asset Reuse, Reliability Circuit Breakers, Native Migration Simulator & Cost UI** | **Complete Within Scope (`INR 0 / $0`)** | **`82/82` tests PASS (`6.15s`), `tsc` `0`, ESLint `0`, `vite build` `4.82s` — Stopped cleanly for owner review** |
+| **17+** | Live Controlled Micro-Benchmarks / Production Launch (`Stage 12C–12F`) / Selective Native Evaluation | Planned | Held strictly until owner reviews Phase 16 and approves any spend or external integration |

@@ -16,13 +16,21 @@ import { ThemeProvider, THEME_INIT_SCRIPT, useTheme } from "@/lib/theme";
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="max-w-md text-center glass rounded-2xl p-10">
+      <div className="max-w-md text-center glass rounded-2xl p-10 space-y-4">
+        <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">CreatorFlowAI by ProdXStore</div>
         <h1 className="text-7xl font-bold gradient-text">404</h1>
-        <h2 className="mt-4 text-xl font-semibold">Lost in the vault</h2>
-        <p className="mt-2 text-sm text-muted-foreground">This page doesn't exist.</p>
-        <Link to="/" className="mt-6 inline-flex rounded-md gradient-primary px-5 py-2 text-sm font-medium text-white">
-          Go home
-        </Link>
+        <h2 className="text-xl font-semibold">Page not found</h2>
+        <p className="text-sm text-muted-foreground">
+          The page or project link you requested does not exist or may have moved.
+        </p>
+        <div className="flex flex-wrap justify-center gap-2 pt-2">
+          <Link to="/" className="inline-flex rounded-xl gradient-primary px-5 py-2.5 text-sm font-medium text-white">
+            Home
+          </Link>
+          <Link to="/help" className="inline-flex rounded-xl border border-border bg-secondary px-5 py-2.5 text-sm font-medium">
+            Help Center
+          </Link>
+        </div>
       </div>
     </div>
   );

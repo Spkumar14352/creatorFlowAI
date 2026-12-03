@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { useAccess } from "@/lib/access";
 import { confirmDialog } from "@/components/confirm-dialog";
+import { CustomerCostPreviewBar } from "@/components/studio/CustomerCostPreviewBar";
 import { listWorkspaceProjects, type WorkspaceProject } from "@/lib/project-workspace";
 import {
   InMemoryCreditLedger,
@@ -758,6 +759,15 @@ function StoryboardBlueprintEditorPage() {
                   <option value="full_cinematic">Full Cinematic</option>
                 </select>
               </div>
+
+              <CustomerCostPreviewBar
+                strategy={qualityStrategy}
+                selectedModelId={sceneRouterDecision.ok ? sceneRouterDecision.selectedModelId : "unavailable"}
+                operation={`Scene ${activeScene.sceneNumber} (${activeScene.durationSec}s)`}
+                estimatedCredits={sceneCost.pricingStatus === "known" ? (sceneCost.userCreditCost ?? 0) : 0}
+                availableCredits={(access?.balance ?? 0) + (access?.monthlyRemaining ?? 0) + (access?.lifetimeCredits ?? 0)}
+                reusableAssetsAvailable={activeScene.variations.length + activeScene.referenceAssetUrls.length}
+              />
 
               <div className="rounded-xl border border-border bg-secondary/40 p-2.5 text-[11px] space-y-1">
                 <div>

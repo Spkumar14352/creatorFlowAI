@@ -26,6 +26,7 @@ import {
   Bot,
   Palette,
   Split,
+  Send,
   BarChart3,
   Store,
   Target,
@@ -159,6 +160,7 @@ const SECTIONS: readonly NavSection[] = [
       { to: "/templates", label: "Templates", icon: Sparkles },
       { to: "/brand-kit", label: "Brand Kits", icon: Palette },
       { to: "/series", label: "Content Series", icon: Repeat },
+      { to: "/queue", label: "Queue & Exports", icon: Layers },
     ],
   },
   {
@@ -166,6 +168,7 @@ const SECTIONS: readonly NavSection[] = [
     items: [
       { to: "/research", label: "Research & SEO", icon: Search },
       { to: "/strategy", label: "AI Strategy", icon: Target },
+      { to: "/approvals", label: "Approval & Publishing", icon: Send },
       { to: "/calendar", label: "Content Calendar", icon: CalendarIcon },
       { to: "/connections", label: "Publishing", icon: Plug },
       { to: "/analytics", label: "Analytics", icon: BarChart3 },

@@ -9,11 +9,12 @@ import { confirmDialog } from "@/components/confirm-dialog";
 import { toast } from "sonner";
 import { useState } from "react";
 import { PLANS } from "@/lib/constants";
+import { computeCustomerWallet, readPhase09Workspace } from "@/lib/production";
 import { TopUpPacks } from "@/components/topup-packs";
 import { BuyersGroupCard } from "@/components/buyers-group-card";
 import {
   Crown, CheckCircle2, Clock, XCircle, ArrowRight,
-  Receipt, RefreshCw, Sparkles,
+  Receipt, RefreshCw, Sparkles, ShieldCheck, Settings, CreditCard,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/billing")({
@@ -144,8 +145,14 @@ function BillingPage() {
             className="rounded-xl border border-border bg-secondary px-3 py-2.5 hover:bg-accent transition">
             <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
           </button>
-          <Link to="/invoices" className="rounded-xl border border-border bg-secondary px-4 py-2.5 text-sm font-semibold hover:bg-accent transition inline-flex items-center gap-1.5">
+          <Link to="/pricing" className="rounded-xl border border-border bg-secondary px-3.5 py-2.5 text-sm font-semibold hover:bg-accent transition inline-flex items-center gap-1.5">
+            <CreditCard className="w-4 h-4" /> Plans
+          </Link>
+          <Link to="/invoices" className="rounded-xl border border-border bg-secondary px-3.5 py-2.5 text-sm font-semibold hover:bg-accent transition inline-flex items-center gap-1.5">
             <Receipt className="w-4 h-4" /> Invoices
+          </Link>
+          <Link to="/settings" className="rounded-xl border border-border bg-secondary px-3.5 py-2.5 text-sm font-semibold hover:bg-accent transition inline-flex items-center gap-1.5">
+            <Settings className="w-4 h-4" /> Preferences
           </Link>
           {!unlimited && (
             <button type="button" onClick={() => document.getElementById("topup")?.scrollIntoView({ behavior: "smooth" })}
@@ -215,6 +222,49 @@ function BillingPage() {
               </div>
             </div>
           </section>
+
+          {/* Screen 24 Transparent Wallet Breakdown + Server-Verified Payment Notice */}
+          {!unlimited && (() => {
+            const wallet = computeCustomerWallet({
+              userId: "current-user",
+              planCode: planKey,
+              status: sub?.status === "cancelled" ? "cancelled" : sub?.status === "halted" ? "halted" : sub ? "active" : "free",
+              billingInterval: sub?.lifetime_access ? "lifetime" : sub ? "monthly" : "none",
+              totalBalance: balance,
+              reservedCredits: 0,
+              consumedThisCycle: used,
+              monthlyLimit: limit,
+              renewsAtIso: sub?.renews_at ?? null,
+              startedAtIso: sub?.started_at ?? null,
+            });
+            const prefs = readPhase09Workspace().aiPreferences;
+            return (
+              <section className="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex flex-wrap items-center gap-4">
+                  <div>
+                    <span className="text-muted-foreground">Wallet Balance:</span>{" "}
+                    <span className="font-semibold">{wallet.availableCredits.toLocaleString()} cr</span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Reserved for Active Jobs:</span>{" "}
+                    <span className="font-semibold">{wallet.reservedCredits.toLocaleString()} cr</span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Spendable Now:</span>{" "}
+                    <span className="font-semibold text-primary">{wallet.spendableNowCredits.toLocaleString()} cr</span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground">Per-Project Guard:</span>{" "}
+                    <span className="font-semibold">{prefs.projectSpendLimitCredits} cr</span>
+                  </div>
+                </div>
+                <div className="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  Razorpay INR amounts & webhooks are server-verified · GST-ready tax receipts in Invoices
+                </div>
+              </section>
+            );
+          })()}
 
           {/* Plan actions */}
           <section className="glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
