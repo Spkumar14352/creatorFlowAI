@@ -9,7 +9,7 @@ This project is a TanStack Start application backed by **Supabase** (`xjqbhktzhh
 Vite and `vite.config.ts` load environment variables in precedence order:
 1. Shell environment variables
 2. `.env.local` (**gitignored — put all server secrets here, never in `.env`**)
-3. `.env` (currently tracks public Supabase URL/project ID/publishable key only)
+3. `.env` (**gitignored locally; keep only `.env.example` tracked with placeholders**)
 
 See [`.env.example`](./.env.example) for the complete safe template.
 

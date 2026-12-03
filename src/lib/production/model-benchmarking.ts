@@ -193,10 +193,56 @@ export const CONTROLLED_LIVE_BENCHMARK_PROPOSAL = {
     {
       provider: "fal.ai",
       model: "minimax/h3-max-turbo/image-to-video",
-      operation: "1x 3.5s Motion Clip (Verifies 5.6s Floor)",
+      operation: "1x 3.5s Motion Clip @ 768P (Verifies 5.6s Floor)",
       inputLimit: "1 clip",
-      estUsd: 0.11,
-      estInr: 9.35,
+      estUsd: 0.224,
+      estInr: 19.04,
+    },
+  ],
+} as const;
+
+export const CONTROLLED_REPLACEMENT_BENCHMARK_PROPOSAL = {
+  proposalId: "prop_live_bmk_2026_12_rev2",
+  status: "awaiting_owner_approval" as const,
+  fxAssumptionUsdToInr: 85,
+  maxTotalAuthorizedUsd: 0.45,
+  maxTotalAuthorizedInr: 38.25,
+  prerequisites: [
+    "Owner replaces retired google/gemini-2.5-flash target with approved OpenRouter replacement model",
+    "Owner updates FAL_KEY in local .env.local (prior len=41 key returned HTTP 401)",
+  ],
+  cases: [
+    {
+      provider: "OpenRouter",
+      model: "google/gemini-2.5-flash-lite",
+      operation: "EN + TE + HI Structured Script JSON (Replaces 404 gemini-2.5-flash)",
+      inputLimit: "<= 1,500 tokens",
+      estUsd: 0.002,
+      estInr: 0.17,
+    },
+    {
+      provider: "fal.ai",
+      model: "fal-ai/flux/schnell",
+      operation: "1x Educational Thumbnail Scene (1024x1024 = 1 MP)",
+      inputLimit: "1 image",
+      estUsd: 0.003,
+      estInr: 0.26,
+    },
+    {
+      provider: "fal.ai",
+      model: "fal-ai/gemini-tts",
+      operation: "120-char Telugu (India) + 120-char Hindi (India) Samples (Replaces Turbo v2.5 which lacks Telugu)",
+      inputLimit: "<= 240 chars total",
+      estUsd: 0.02,
+      estInr: 1.7,
+    },
+    {
+      provider: "fal.ai",
+      model: "minimax/h3-max-turbo/image-to-video",
+      operation: "1x 3.5s Motion Clip @ 768P ($0.040/s standard Nov 16 rate, up to 5.6s floor = $0.224)",
+      inputLimit: "1 clip",
+      estUsd: 0.224,
+      estInr: 19.04,
     },
   ],
 } as const;
@@ -298,9 +344,9 @@ export function simulateNativeMigrationEconomics(input: NativeMigrationSimulatio
       workload: "GPU 5s clip reference check",
       durationSec: 12,
       assumptions: DEFAULT_REMOTE_GPU_L4_ASSUMPTIONS,
-      commercialApiReferenceUsd: 0.105,
+      commercialApiReferenceUsd: 0.224,
       pricingReferenceDate: "2026-12-03",
-      commercialApiNotes: "Ref: MiniMax H3 floor vs L4 amortized compute",
+      commercialApiNotes: "Ref: MiniMax H3 768P ($0.040/s * 5.6s = $0.224) vs L4 amortized compute",
     }).recommendation,
   };
 }

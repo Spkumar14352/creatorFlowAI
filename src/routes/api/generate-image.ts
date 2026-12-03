@@ -133,6 +133,20 @@ export const Route = createFileRoute("/api/generate-image")({
         // edit use Nano Banana (~$0.04), so they cost more credits.
         const hd = isEdit || quality === "high";
         const endpoint = isEdit ? "fal-ai/nano-banana/edit" : hd ? "fal-ai/nano-banana" : "fal-ai/flux/schnell";
+        const { assertServerGenerationCostSafety, serverProviderReliabilityGuard } = await import(
+          "@/lib/production/model-intelligence"
+        );
+        const unitPriceUsd = hd ? 0.04 : 0.004;
+        const safety = assertServerGenerationCostSafety({
+          provider: "fal.ai",
+          modelId: endpoint,
+          unitPriceUsd,
+          units: 1,
+        });
+        if (!safety.allowed) {
+          return json({ error: safety.reason ?? "Image generation blocked by cost guard." }, 503);
+        }
+
         const { ACTION_COSTS } = await import("@/lib/credits-guard.server");
         const credits = hd ? ACTION_COSTS.image_hd : ACTION_COSTS.image;
         const RATIOS = ["21:9", "16:9", "3:2", "4:3", "5:4", "1:1", "4:5", "3:4", "2:3", "9:16"];
@@ -219,11 +233,13 @@ export const Route = createFileRoute("/api/generate-image")({
             }));
           }
         } catch (error) {
+          serverProviderReliabilityGuard.recordFailure({ provider: "fal.ai", uncertainCompletion: true });
           await reservation.refund("provider_unreachable");
           return json({ error: error instanceof Error ? error.message : "Image service unreachable" }, 502);
         }
 
         if (!upstream.ok) {
+          serverProviderReliabilityGuard.recordFailure({ provider: "fal.ai" });
           await reservation.refund(`provider_${upstream.status}`);
           if (isPolicyBlock(out)) {
             return json({
@@ -235,9 +251,11 @@ export const Route = createFileRoute("/api/generate-image")({
         }
         let url = out.images?.[0]?.url;
         if (!url) {
+          serverProviderReliabilityGuard.recordFailure({ provider: "fal.ai" });
           await reservation.refund("no_image");
           return json({ error: "No image returned" }, 502);
         }
+        serverProviderReliabilityGuard.recordSuccess("fal.ai");
 
         // sync_mode returns a data URI; fall back to fetching a hosted URL.
         if (!url.startsWith("data:")) {
