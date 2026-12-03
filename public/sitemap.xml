@@ -16,6 +16,16 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://creatorflowai.prodxstore.com/use-cases</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://creatorflowai.prodxstore.com/blog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://creatorflowai.prodxstore.com/pricing</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

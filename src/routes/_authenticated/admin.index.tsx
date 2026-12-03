@@ -13,6 +13,7 @@ import { Crown, Users, Layers, Zap, Plus, Shield, ShieldOff, Ban, Loader2, Chevr
 import { promptDialog } from "@/components/prompt-dialog";
 import { AdminNativeRuntimePanel } from "@/components/admin/AdminNativeRuntimePanel";
 import { AdminCommercialControlSuite } from "@/components/admin/AdminCommercialControlSuite";
+import { AdminGrowthControlSuite } from "@/components/admin/AdminGrowthControlSuite";
 
 export const Route = createFileRoute("/_authenticated/admin/")({ component: AdminPanel });
 
@@ -211,6 +212,12 @@ function AdminPanel() {
       <AdminCommercialControlSuite
         liveSubscribers={users?.filter((u) => u.sub).length ?? 0}
         liveProjects={users?.reduce((a, u) => a + u.projects, 0) ?? 0}
+      />
+
+      <AdminGrowthControlSuite
+        recordedUsers={users?.length ?? 0}
+        recordedProjects={users?.reduce((a, u) => a + u.projects, 0) ?? 0}
+        recordedSubscribers={users?.filter((u) => u.sub).length ?? 0}
       />
 
       <AdminNativeRuntimePanel />

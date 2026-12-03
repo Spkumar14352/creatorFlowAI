@@ -43,3 +43,9 @@ Apply only in a local Supabase instance or staging project after owner review. R
   - `usage_metering_records` (integer `estimated_micro_usd` / `confirmed_micro_usd`, `reconciliation_status`)
   - `admin_audit_logs` protected by append-only trigger `trg_admin_audit_append_only` (`prevent_audit_mutation()`) rejecting any `UPDATE` or `DELETE`.
 - Status: **Draft SQL only — never auto-applied to production**.
+
+## Phase 14 Additive Migration (Draft Only)
+- File: `supabase/migrations/20261202000500_phase14_growth_marketing.sql`
+- Creates RLS-enforced tables (`public.is_admin(auth.uid())` for admin tables, owner-scoped read-only for referrals/affiliates, public SELECT only when published & admin-approved for `marketing_articles` / `customer_testimonials`):
+  - `marketing_campaigns`, `marketing_articles`, `marketing_leads`, `email_suppressions`, `referral_codes` (`program_active DEFAULT FALSE`), `referral_events` (`CHECK (referrer_user_id <> referred_user_id)`), `affiliate_profiles`, `affiliate_conversions` (`pending_payout_disabled`), `attribution_events`, `customer_testimonials`.
+- Status: **Draft SQL only — never auto-applied to production**.

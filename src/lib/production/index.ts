@@ -54,3 +54,6 @@ export * from "./public-experience";
 // Phase 13 Error Intelligence, Isolated Config Health, AI Optimization & Feedback Extensions
 export * from "./error-intelligence";
 export * from "./ai-optimization";
+// Phase 14 Customer Acquisition, Organic Growth, SEO/Blog, Inactive Referrals/Affiliates & Growth Simulator
+export * from "./growth-strategy";
+export * from "./growth-operations";

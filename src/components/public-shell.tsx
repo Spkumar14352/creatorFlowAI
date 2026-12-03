@@ -33,21 +33,24 @@ export function PublicShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6 text-sm font-medium text-muted-foreground">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5 text-sm font-medium text-muted-foreground whitespace-nowrap">
             <Link to="/" className="hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
               Home
             </Link>
             <Link to="/features" className="hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
               Features
             </Link>
-            <Link to="/how-it-works" className="hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
-              How It Works
+            <Link to="/use-cases" className="hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+              Use Cases
+            </Link>
+            <Link to="/blog" className="hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
+              Blog
             </Link>
             <Link to="/pricing" className="hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
               Pricing
             </Link>
             <Link to="/help" className="hover:text-foreground" activeProps={{ className: "text-foreground font-semibold" }}>
-              Help Center
+              Help
             </Link>
           </nav>
 
@@ -105,6 +108,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
           >
             <Link to="/" className="rounded-lg px-3 py-2.5 hover:bg-secondary/60">Home</Link>
             <Link to="/features" className="rounded-lg px-3 py-2.5 hover:bg-secondary/60">Features</Link>
+            <Link to="/use-cases" className="rounded-lg px-3 py-2.5 hover:bg-secondary/60">Use Cases</Link>
+            <Link to="/blog" className="rounded-lg px-3 py-2.5 hover:bg-secondary/60">Blog &amp; Guides</Link>
             <Link to="/how-it-works" className="rounded-lg px-3 py-2.5 hover:bg-secondary/60">How It Works</Link>
             <Link to="/pricing" className="rounded-lg px-3 py-2.5 hover:bg-secondary/60">Pricing</Link>
             <Link to="/help" className="rounded-lg px-3 py-2.5 hover:bg-secondary/60">Help Center</Link>
@@ -136,6 +141,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
             <div className="font-semibold mb-3 text-xs uppercase tracking-wider text-muted-foreground">Product</div>
             <ul className="space-y-2 text-muted-foreground text-xs">
               <li><Link to="/features" className="hover:text-foreground">Features</Link></li>
+              <li><Link to="/use-cases" className="hover:text-foreground">Use Cases</Link></li>
+              <li><Link to="/blog" className="hover:text-foreground">Blog &amp; Guides</Link></li>
               <li><Link to="/how-it-works" className="hover:text-foreground">How It Works</Link></li>
               <li><Link to="/pricing" className="hover:text-foreground">Pricing</Link></li>
               <li><Link to="/help" className="hover:text-foreground">Help Center</Link></li>
