@@ -63,3 +63,8 @@ export * from "./social-publishing-v2";
 // Phase 16 Model Intelligence, Pricing Discrepancy Audit, Benchmarking & Migration Simulator
 export * from "./model-intelligence";
 export * from "./model-benchmarking";
+// Phase 17 Multi-Tenant Workspaces, Agency Clients, Collaboration, Shared Wallets & Enterprise Readiness
+export * from "./enterprise-multitenant";
+export * from "./enterprise-collaboration";
+export * from "./enterprise-finops";
+export * from "./workspace-client";

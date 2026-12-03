@@ -12,6 +12,7 @@ import { PLANS } from "@/lib/constants";
 import { computeCustomerWallet, readPhase09Workspace } from "@/lib/production";
 import { TopUpPacks } from "@/components/topup-packs";
 import { BuyersGroupCard } from "@/components/buyers-group-card";
+import { EnterpriseBillingPanel } from "@/components/enterprise/EnterpriseBillingPanel";
 import {
   Crown, CheckCircle2, Clock, XCircle, ArrowRight,
   Receipt, RefreshCw, Sparkles, ShieldCheck, Settings, CreditCard,
@@ -348,6 +349,7 @@ function BillingPage() {
               )}
             </section>
           </div>
+          <EnterpriseBillingPanel />
         </>
       )}
     </div>

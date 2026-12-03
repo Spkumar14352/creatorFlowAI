@@ -81,6 +81,7 @@ import { CelebrateHost } from "@/components/celebrate";
 import { CreateMenuHost, openCreateMenu } from "@/components/create-menu";
 import { WelcomeDialog } from "@/components/welcome-dialog";
 import { ThemeToggle, ThemeSegmented } from "@/components/ui/theme-toggle";
+import { EnterpriseWorkspaceSwitcher } from "@/components/enterprise/EnterpriseWorkspaceSwitcher";
 
 // Map a project's `content_type` to the top-level sidebar tab that should
 // show the "active" highlight while the user is editing that project at
@@ -667,6 +668,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
 
           <div className="ml-auto flex items-center gap-2.5">
+            <EnterpriseWorkspaceSwitcher />
             <button
               type="button"
               onClick={openCreateMenu}

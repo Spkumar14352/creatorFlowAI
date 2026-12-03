@@ -71,6 +71,7 @@ import { Route as ApiTranscodeVideoRouteImport } from './routes/api/transcode-vi
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as ApiVideoClipStatusRouteImport } from './routes/api/video-clip-status'
 import { Route as ApiVoiceSampleRouteImport } from './routes/api/voice-sample'
+import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAgentsRouteImport } from './routes/_authenticated/admin.agents'
 import { Route as AuthenticatedAdminCurrencyRouteImport } from './routes/_authenticated/admin.currency'
@@ -415,6 +416,11 @@ const ApiVoiceSampleRoute = ApiVoiceSampleRouteImport.update({
   path: '/api/voice-sample',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReviewTokenRoute = ReviewTokenRouteImport.update({
+  id: '/review/$token',
+  path: '/review/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -626,6 +632,7 @@ export interface FileRoutesByFullPath {
   '/api/tts': typeof ApiTtsRoute
   '/api/video-clip-status': typeof ApiVideoClipStatusRoute
   '/api/voice-sample': typeof ApiVoiceSampleRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/admin/agents': typeof AuthenticatedAdminAgentsRoute
   '/admin/currency': typeof AuthenticatedAdminCurrencyRoute
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
@@ -712,6 +719,7 @@ export interface FileRoutesByTo {
   '/api/tts': typeof ApiTtsRoute
   '/api/video-clip-status': typeof ApiVideoClipStatusRoute
   '/api/voice-sample': typeof ApiVoiceSampleRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/admin/agents': typeof AuthenticatedAdminAgentsRoute
   '/admin/currency': typeof AuthenticatedAdminCurrencyRoute
   '/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
@@ -802,6 +810,7 @@ export interface FileRoutesById {
   '/api/tts': typeof ApiTtsRoute
   '/api/video-clip-status': typeof ApiVideoClipStatusRoute
   '/api/voice-sample': typeof ApiVoiceSampleRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/_authenticated/admin/agents': typeof AuthenticatedAdminAgentsRoute
   '/_authenticated/admin/currency': typeof AuthenticatedAdminCurrencyRoute
   '/_authenticated/admin/integrations': typeof AuthenticatedAdminIntegrationsRoute
@@ -892,6 +901,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/api/video-clip-status'
     | '/api/voice-sample'
+    | '/review/$token'
     | '/admin/agents'
     | '/admin/currency'
     | '/admin/integrations'
@@ -978,6 +988,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/api/video-clip-status'
     | '/api/voice-sample'
+    | '/review/$token'
     | '/admin/agents'
     | '/admin/currency'
     | '/admin/integrations'
@@ -1067,6 +1078,7 @@ export interface FileRouteTypes {
     | '/api/tts'
     | '/api/video-clip-status'
     | '/api/voice-sample'
+    | '/review/$token'
     | '/_authenticated/admin/agents'
     | '/_authenticated/admin/currency'
     | '/_authenticated/admin/integrations'
@@ -1117,6 +1129,7 @@ export interface RootRouteChildren {
   ApiTtsRoute: typeof ApiTtsRoute
   ApiVideoClipStatusRoute: typeof ApiVideoClipStatusRoute
   ApiVoiceSampleRoute: typeof ApiVoiceSampleRoute
+  ReviewTokenRoute: typeof ReviewTokenRoute
   ApiPublicHooksAgentsSchedulerRoute: typeof ApiPublicHooksAgentsSchedulerRoute
   ApiPublicHooksPublishScheduledRoute: typeof ApiPublicHooksPublishScheduledRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
@@ -1560,6 +1573,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVoiceSampleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/review/$token': {
+      id: '/review/$token'
+      path: '/review/$token'
+      fullPath: '/review/$token'
+      preLoaderRoute: typeof ReviewTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
@@ -1925,6 +1945,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTtsRoute: ApiTtsRoute,
   ApiVideoClipStatusRoute: ApiVideoClipStatusRoute,
   ApiVoiceSampleRoute: ApiVoiceSampleRoute,
+  ReviewTokenRoute: ReviewTokenRoute,
   ApiPublicHooksAgentsSchedulerRoute: ApiPublicHooksAgentsSchedulerRoute,
   ApiPublicHooksPublishScheduledRoute: ApiPublicHooksPublishScheduledRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
