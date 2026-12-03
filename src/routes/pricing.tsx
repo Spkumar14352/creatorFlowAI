@@ -40,8 +40,45 @@ export const Route = createFileRoute("/pricing")({
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(plansQuery),
-  errorComponent: ({ error }) => <div className="p-8 text-red-400">Pricing failed to load: {error instanceof Error ? error.message : String(error)}</div>,
-  notFoundComponent: () => <div className="p-8">Pricing not found.</div>,
+  errorComponent: ({ error, reset }) => (
+    <PublicShell>
+      <div className="max-w-xl mx-auto my-20 px-4">
+        <div className="glass rounded-3xl p-8 border border-amber-500/30 bg-amber-500/5 text-center space-y-4">
+          <div className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-300 font-bold text-lg">!</div>
+          <h1 className="text-2xl font-bold">Pricing Catalog Temporarily Unavailable</h1>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {error instanceof Error ? error.message : String(error)}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Checkout is safely disabled whenever authoritative plan pricing cannot be verified from the server. No fallback prices are fabricated.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof reset === "function") reset();
+                else if (typeof window !== "undefined") window.location.reload();
+              }}
+              className="rounded-xl px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:opacity-90"
+            >
+              Retry Pricing Load
+            </button>
+            <Link
+              to="/help"
+              className="rounded-xl px-5 py-2.5 text-sm font-medium border border-border hover:bg-muted/60"
+            >
+              Visit Help Center
+            </Link>
+          </div>
+        </div>
+      </div>
+    </PublicShell>
+  ),
+  notFoundComponent: () => (
+    <PublicShell>
+      <div className="max-w-xl mx-auto my-20 p-8 text-center glass rounded-2xl">Pricing page not found.</div>
+    </PublicShell>
+  ),
   component: PricingPage,
 });
 

@@ -35,6 +35,10 @@ export type RouterEnvironment = {
   allowLiveExternalApis: boolean;
   /** True when safe deterministic mocks are permitted during dev/test. */
   allowMockEngines: boolean;
+  /** Optional observed failure rates per engineId (0..1); >0.25 downranks degraded engines. */
+  engineFailureRates?: Record<string, number>;
+  /** Optional observed median micro-USD cost per engineId for evidence-based economical routing. */
+  historicalCostMicroUsd?: Record<string, number>;
 };
 
 export type RouteEngineInput = {
@@ -296,14 +300,28 @@ export function routeProductionEngine(
     };
   }
 
-  // smart_hybrid mode: prefer native/mock first when economical; only allow external paid if explicitly approved
+  // smart_hybrid mode: prefer healthy, verified-economical engines; only allow external paid if explicitly approved
   const sortedHybrid = [...pool].sort((a, b) => {
     if (req.preferredEngineId === a.id) return -1;
     if (req.preferredEngineId === b.id) return 1;
+
+    const failA = (env.engineFailureRates?.[a.id] ?? 0) > 0.25 ? 1 : 0;
+    const failB = (env.engineFailureRates?.[b.id] ?? 0) > 0.25 ? 1 : 0;
+    if (failA !== failB) return failA - failB;
+
     if (req.qualityStrategy === "full_cinematic" && a.isExternalPaidApi !== b.isExternalPaidApi) {
       return a.isExternalPaidApi ? -1 : 1;
     }
-    return Number(a.isExternalPaidApi) - Number(b.isExternalPaidApi);
+
+    const paidDiff = Number(a.isExternalPaidApi) - Number(b.isExternalPaidApi);
+    if (paidDiff !== 0) return paidDiff;
+
+    const costA = env.historicalCostMicroUsd?.[a.id];
+    const costB = env.historicalCostMicroUsd?.[b.id];
+    if (typeof costA === "number" && typeof costB === "number" && costA !== costB) {
+      return costA - costB;
+    }
+    return 0;
   });
 
   for (const eng of sortedHybrid) {

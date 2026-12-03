@@ -51,3 +51,6 @@ export * from "./admin-governance";
 export * from "./phase09-workspace-store";
 // Phase 11 Public Website, Onboarding & Help Center
 export * from "./public-experience";
+// Phase 13 Error Intelligence, Isolated Config Health, AI Optimization & Feedback Extensions
+export * from "./error-intelligence";
+export * from "./ai-optimization";

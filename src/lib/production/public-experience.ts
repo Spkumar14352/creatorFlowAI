@@ -379,15 +379,42 @@ export function searchHelpArticles(query: string, category: HelpCategory | "all"
   });
 }
 
+export type CustomerFeedbackCategory =
+  | "app_bug"
+  | "generation_quality"
+  | "video_render"
+  | "narration_issue"
+  | "subtitle_issue"
+  | "billing_credits"
+  | "missing_credits"
+  | "workflow_difficulty"
+  | "feature_request"
+  | "general_suggestion";
+
+export type AdminFeedbackClassification =
+  | "critical_defect"
+  | "functional_problem"
+  | "usability_problem"
+  | "performance_issue"
+  | "ai_quality_issue"
+  | "commercial_issue"
+  | "feature_request";
+
 export type SupportTicketRecord = {
   ticketId: string;
   ownerUserId: string;
-  category: string;
+  category: CustomerFeedbackCategory | string;
+  affectedFeature: string | null;
   subject: string;
   description: string;
   projectRef: string | null;
+  jobRef: string | null;
   attachmentName: string | null;
+  priority: "low" | "normal" | "high" | "urgent";
   status: "open" | "triaged" | "resolved";
+  adminClassification: AdminFeedbackClassification | null;
+  resolutionNotes: string | null;
+  isSyntheticTest: boolean;
   createdAtIso: string;
 };
 
@@ -417,10 +444,14 @@ export function createSupportTicketStore() {
   function submitTicket(input: {
     ownerUserId: string;
     category: string;
+    affectedFeature?: string | null;
     subject: string;
     description: string;
     projectRef?: string | null;
+    jobRef?: string | null;
+    priority?: "low" | "normal" | "high" | "urgent";
     attachment?: { name: string; byteSize: number } | null;
+    isSyntheticTest?: boolean;
   }): { ok: true; ticket: SupportTicketRecord } | { ok: false; error: string } {
     if (!input.ownerUserId) return { ok: false, error: "Authentication required to create a support ticket." };
     if (input.subject.trim().length < 3 || input.description.trim().length < 10) {
@@ -433,12 +464,18 @@ export function createSupportTicketStore() {
     const ticket: SupportTicketRecord = {
       ticketId: `tkt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
       ownerUserId: input.ownerUserId,
-      category: input.category.trim() || "general",
+      category: input.category.trim() || "general_suggestion",
+      affectedFeature: input.affectedFeature?.trim() || null,
       subject: input.subject.trim().slice(0, 150),
       description: input.description.trim().slice(0, 2000),
       projectRef: input.projectRef?.trim() || null,
+      jobRef: input.jobRef?.trim() || null,
       attachmentName: input.attachment?.name ?? null,
+      priority: input.priority ?? (input.category === "missing_credits" || input.category === "billing_credits" ? "high" : "normal"),
       status: "open",
+      adminClassification: null,
+      resolutionNotes: null,
+      isSyntheticTest: Boolean(input.isSyntheticTest),
       createdAtIso: new Date().toISOString(),
     };
     tickets.unshift(ticket);
@@ -448,6 +485,31 @@ export function createSupportTicketStore() {
   function listTicketsForUser(requestingUserId: string): SupportTicketRecord[] {
     if (!requestingUserId) return [];
     return tickets.filter((t) => t.ownerUserId === requestingUserId);
+  }
+
+  function listAllTicketsForAdmin(actor: { isAdmin: boolean }): SupportTicketRecord[] {
+    if (!actor.isAdmin) return [];
+    return tickets.map((t) => ({ ...t }));
+  }
+
+  function classifyTicket(
+    actor: { isAdmin: boolean },
+    input: {
+      ticketId: string;
+      classification: AdminFeedbackClassification;
+      status?: "open" | "triaged" | "resolved";
+      resolutionNotes?: string;
+    },
+  ): { ok: true; ticket: SupportTicketRecord } | { ok: false; error: string } {
+    if (!actor.isAdmin) return { ok: false, error: "Forbidden: admin role required to triage feedback." };
+    const found = tickets.find((t) => t.ticketId === input.ticketId);
+    if (!found) return { ok: false, error: "Ticket not found." };
+    found.adminClassification = input.classification;
+    found.status = input.status ?? "triaged";
+    if (typeof input.resolutionNotes === "string") {
+      found.resolutionNotes = input.resolutionNotes.trim().slice(0, 1000) || null;
+    }
+    return { ok: true, ticket: { ...found } };
   }
 
   function getTicketById(ticketId: string, requestingUserId: string): {
@@ -461,7 +523,7 @@ export function createSupportTicketStore() {
     return { allowed: true, ticket: found };
   }
 
-  return { submitTicket, listTicketsForUser, getTicketById };
+  return { submitTicket, listTicketsForUser, listAllTicketsForAdmin, classifyTicket, getTicketById };
 }
 
 export function buildPublicStructuredDataJsonLd() {

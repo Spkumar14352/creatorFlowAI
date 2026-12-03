@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { getFeatureReadinessFn, runReadinessCheckFn } from "@/lib/feature-readiness.functions";
+import { adminGetErrorAndConfigDiagnosticsFn } from "@/lib/admin-actions.functions";
 import { listCapabilitiesFn } from "@/lib/providers/registry.functions";
 import { CHECK_LABELS, FEATURE_LABELS, type FeatureId, type FeatureReadinessRow, type ReadinessCheck } from "@/lib/feature-readiness";
 
@@ -21,10 +22,12 @@ function ReadinessPage() {
   const get = useServerFn(getFeatureReadinessFn);
   const caps = useServerFn(listCapabilitiesFn);
   const run = useServerFn(runReadinessCheckFn);
+  const getDiagnostics = useServerFn(adminGetErrorAndConfigDiagnosticsFn);
   const [runningFor, setRunningFor] = useState<string | null>(null);
 
   const rowsQ = useQuery({ queryKey: ["feature_readiness"], queryFn: () => get() });
   const capsQ = useQuery({ queryKey: ["capabilities"], queryFn: () => caps() });
+  const diagQ = useQuery({ queryKey: ["admin_error_config_diag"], queryFn: () => getDiagnostics() });
 
   const runM = useMutation({
     mutationFn: async (fid?: FeatureId) => run({ data: { featureId: fid } }),
@@ -70,6 +73,65 @@ function ReadinessPage() {
           ))}
         </div>
       </section>
+
+      {/* Isolated Feature Config Health & Production Error Intelligence (§7, §8) */}
+      {diagQ.data && (
+        <section className="rounded-2xl border border-border bg-white/[0.03] p-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-white/90">Isolated Config Health &amp; Error Intelligence</h2>
+              <p className="text-xs text-white/50">
+                Public Pricing stays isolated from unrelated AI/worker keys; secrets are redacted; expected 401/403 auth blocks are separated from runtime defects.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-xs">
+              <span className="rounded-full border border-border px-2.5 py-0.5 text-white/75">
+                Open Defects: {diagQ.data.errorSummary.defectGroupsOpen}
+              </span>
+              <span className="rounded-full border border-border px-2.5 py-0.5 text-white/60">
+                Expected Auth Blocks: {diagQ.data.errorSummary.expectedAuthBlocksCount}
+              </span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 text-xs md:grid-cols-2 lg:grid-cols-3">
+            {diagQ.data.configHealth.map((mod) => (
+              <div key={mod.moduleId} className="rounded-lg border border-border/60 bg-white/5 p-3 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium text-white/90">{mod.label}</span>
+                  <span className={mod.healthy ? "text-emerald-300" : "text-amber-300"}>
+                    {mod.healthy ? "Healthy" : "Missing Keys"}
+                  </span>
+                </div>
+                {mod.missingRequiredKeys.length > 0 && (
+                  <div className="text-red-300">Required: {mod.missingRequiredKeys.join(", ")}</div>
+                )}
+                <div className="text-white/50">{mod.degradedBehavior}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-xl border border-border/60 bg-black/20 p-3 text-xs">
+            <div className="font-medium text-white/80 mb-1">Grouped Runtime Diagnostics</div>
+            {diagQ.data.groupedErrors.length === 0 ? (
+              <div className="text-white/50">No runtime error groups captured in the current server process.</div>
+            ) : (
+              <div className="space-y-1.5">
+                {diagQ.data.groupedErrors.slice(0, 8).map((err) => (
+                  <div key={err.errorId} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-1 last:border-none last:pb-0">
+                    <span className="text-white/85">
+                      [{err.category}] {err.affectedRoute} — {err.safeMessage}
+                    </span>
+                    <span className="text-white/50">
+                      x{err.frequency} · {err.isExpectedAuthFailure ? "Expected Auth Block" : err.resolutionStatus}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="space-y-3">
         {rows.map((row) => (

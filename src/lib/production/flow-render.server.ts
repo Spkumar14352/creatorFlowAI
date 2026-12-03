@@ -680,3 +680,73 @@ export async function rasterizeGraphicsSlideWithFfmpeg(input: {
     await rm(tempWorkDir, { recursive: true, force: true }).catch(() => {});
   }
 }
+
+// ---------------------------------------------------------------------------
+// Phase 13 §16 — Distinct Preview vs Final Presets, Worker Health & Telemetry
+// ---------------------------------------------------------------------------
+
+export type RenderQualityPresetId = "preview_fast" | "final_master";
+
+export const RENDER_ENCODING_PRESETS: Record<
+  RenderQualityPresetId,
+  {
+    id: RenderQualityPresetId;
+    label: string;
+    maxHeight: number;
+    crf: number;
+    preset: string;
+    reducedQualityForSpeed: boolean;
+    userDisclosureNote: string;
+  }
+> = {
+  preview_fast: {
+    id: "preview_fast",
+    label: "Preview Render (480p Fast Draft)",
+    maxHeight: 480,
+    crf: 28,
+    preset: "veryfast",
+    reducedQualityForSpeed: true,
+    userDisclosureNote: "Preview mode lowers resolution to 480p and uses fast compression for rapid review; switch to Final Master before publishing.",
+  },
+  final_master: {
+    id: "final_master",
+    label: "Final Master (Up to 1080p High Quality)",
+    maxHeight: 1080,
+    crf: 18,
+    preset: "medium",
+    reducedQualityForSpeed: false,
+    userDisclosureNote: "Final export renders at full selected composition resolution and lossless-grade audio/video preset.",
+  },
+};
+
+export function assessRenderWorkerDeployment(env: {
+  vercelRuntime: boolean;
+  renderWorkerUrl?: string;
+  renderWorkerToken?: string;
+  localFfmpegAvailable: boolean;
+}): {
+  productionReady: boolean;
+  executionTarget: "remote_worker" | "local_ffmpeg" | "blocked_no_worker";
+  launchBlockerReason: string | null;
+} {
+  const hasRemote = Boolean(
+    env.renderWorkerUrl?.startsWith("https://") && env.renderWorkerToken && env.renderWorkerToken.length >= 16,
+  );
+  if (hasRemote) {
+    return { productionReady: true, executionTarget: "remote_worker", launchBlockerReason: null };
+  }
+  if (env.vercelRuntime) {
+    return {
+      productionReady: false,
+      executionTarget: "blocked_no_worker",
+      launchBlockerReason:
+        "Vercel production requires an external Node + FFmpeg container worker (RENDER_WORKER_URL + RENDER_WORKER_TOKEN); local dev FFmpeg cannot run production video renders.",
+    };
+  }
+  return {
+    productionReady: false,
+    executionTarget: env.localFfmpegAvailable ? "local_ffmpeg" : "blocked_no_worker",
+    launchBlockerReason:
+      "Local FFmpeg executes dev renders only. Provision external RENDER_WORKER_URL + RENDER_WORKER_TOKEN before commercial Vercel launch.",
+  };
+}

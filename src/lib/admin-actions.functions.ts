@@ -137,3 +137,38 @@ export const adminSavePlanAccessFn = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const adminGetErrorAndConfigDiagnosticsFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertServerAdmin(context as never);
+    const {
+      defaultErrorIntelligenceRegistry,
+      evaluateFeatureConfigHealth,
+    } = await import("./production/error-intelligence");
+    const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+    const envPresent: Record<string, boolean> = {
+      SUPABASE_URL: Boolean(process.env.SUPABASE_URL),
+      VITE_SUPABASE_URL: Boolean(process.env.VITE_SUPABASE_URL || metaEnv?.VITE_SUPABASE_URL),
+      SUPABASE_PUBLISHABLE_KEY: Boolean(process.env.SUPABASE_PUBLISHABLE_KEY),
+      VITE_SUPABASE_PUBLISHABLE_KEY: Boolean(
+        process.env.VITE_SUPABASE_PUBLISHABLE_KEY || metaEnv?.VITE_SUPABASE_PUBLISHABLE_KEY,
+      ),
+      SUPABASE_SERVICE_ROLE_KEY: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
+      SUPABASE_SECRET_KEY: Boolean(process.env.SUPABASE_SECRET_KEY),
+      OPENROUTER_API_KEY: Boolean(process.env.OPENROUTER_API_KEY),
+      FAL_KEY: Boolean(process.env.FAL_KEY),
+      RAZORPAY_KEY_ID: Boolean(process.env.RAZORPAY_KEY_ID),
+      RAZORPAY_KEY_SECRET: Boolean(process.env.RAZORPAY_KEY_SECRET),
+      RAZORPAY_WEBHOOK_SECRET: Boolean(process.env.RAZORPAY_WEBHOOK_SECRET),
+      PIXABAY_API_KEY: Boolean(process.env.PIXABAY_API_KEY),
+      YOUTUBE_API_KEY: Boolean(process.env.YOUTUBE_API_KEY),
+      RENDER_WORKER_URL: Boolean(process.env.RENDER_WORKER_URL),
+      RENDER_WORKER_TOKEN: Boolean(process.env.RENDER_WORKER_TOKEN),
+    };
+    return {
+      configHealth: evaluateFeatureConfigHealth(envPresent),
+      errorSummary: defaultErrorIntelligenceRegistry.summarizeDiagnostics(),
+      groupedErrors: defaultErrorIntelligenceRegistry.listGrouped({ includeExpectedAuth: true }),
+    };
+  });

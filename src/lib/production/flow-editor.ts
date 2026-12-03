@@ -700,3 +700,91 @@ export function toFlowRenderSpec(
     overlays,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Phase 13 §15 — Timeline Integrity, Unsupported Effect Disclosure & Proxy Plan
+// ---------------------------------------------------------------------------
+
+export type TimelineIntegrityAudit = {
+  isValidForExport: boolean;
+  unsupportedEffectWarnings: string[];
+  overlappingSubtitleWarnings: string[];
+  missingSourceClipIds: string[];
+};
+
+export function auditTimelineIntegrity(comp: TimelineComposition): TimelineIntegrityAudit {
+  const unsupportedEffectWarnings: string[] = [];
+  const overlappingSubtitleWarnings: string[] = [];
+  const missingSourceClipIds: string[] = [];
+
+  for (const c of comp.clips) {
+    if (c.muted) continue;
+    if ((c.kind === "video" || c.kind === "dialogue" || c.kind === "voiceover" || c.kind === "music" || c.kind === "sfx") && !c.sourcePath) {
+      missingSourceClipIds.push(c.id);
+    }
+    if (c.transform.speed !== 1) {
+      unsupportedEffectWarnings.push(
+        `Clip "${c.label}" (${c.id}) sets speed=${c.transform.speed}x; verify audio/time-remapping preset before final export.`,
+      );
+    }
+    if (c.transform.rotationDeg !== 0) {
+      unsupportedEffectWarnings.push(
+        `Clip "${c.label}" (${c.id}) uses rotation=${c.transform.rotationDeg}deg; filter graph requires explicit transpose/rotate support.`,
+      );
+    }
+    if (c.transitionOut.type === "cross_dissolve" && c.durationMs <= c.transitionOut.durationMs) {
+      unsupportedEffectWarnings.push(
+        `Clip "${c.label}" (${c.id}) has cross_dissolve (${c.transitionOut.durationMs}ms) >= clip duration (${c.durationMs}ms).`,
+      );
+    }
+  }
+
+  const subtitles = comp.clips
+    .filter((c) => c.kind === "subtitle" && !c.muted)
+    .sort((a, b) => a.startMs - b.startMs);
+  for (let i = 1; i < subtitles.length; i += 1) {
+    const prev = subtitles[i - 1];
+    const curr = subtitles[i];
+    if (prev.startMs + prev.durationMs > curr.startMs) {
+      overlappingSubtitleWarnings.push(
+        `Subtitles "${prev.label}" and "${curr.label}" overlap at ${curr.startMs}ms.`,
+      );
+    }
+  }
+
+  return {
+    isValidForExport: missingSourceClipIds.length === 0,
+    unsupportedEffectWarnings,
+    overlappingSubtitleWarnings,
+    missingSourceClipIds,
+  };
+}
+
+export type TimelineLazyProxyPlan = {
+  maxActiveFullResAssets: number;
+  activeFullResClipIds: string[];
+  lazyProxyClipIds: string[];
+  preservesOriginalMedia: true;
+};
+
+export function buildTimelineLazyProxyPlan(
+  comp: TimelineComposition,
+  playheadMs = 0,
+  maxActiveFullResAssets = 4,
+): TimelineLazyProxyPlan {
+  const cap = Math.max(1, Math.floor(maxActiveFullResAssets));
+  const visualClips = comp.clips
+    .filter((c) => c.kind === "video" && !c.muted && Boolean(c.sourcePath))
+    .sort((a, b) => {
+      const distA = Math.abs(a.startMs - playheadMs);
+      const distB = Math.abs(b.startMs - playheadMs);
+      return distA - distB;
+    });
+
+  return {
+    maxActiveFullResAssets: cap,
+    activeFullResClipIds: visualClips.slice(0, cap).map((c) => c.id),
+    lazyProxyClipIds: visualClips.slice(cap).map((c) => c.id),
+    preservesOriginalMedia: true,
+  };
+}

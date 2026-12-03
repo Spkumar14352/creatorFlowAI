@@ -1,13 +1,8 @@
-# CreatorFlowAI V2 — Development Roadmap (Phase 12 Stage 12A/12B)
+# CreatorFlowAI V2 — Development Roadmap (Phase 13 Update)
 
 | Phase | Scope | Status | Gate / Review |
 |---|---|---|---|
-| **00–05** | Foundation, Core Studios, Production Engines, Timeline/Media Studios | **Complete** | Commits `cf702c0`..`8fc7302` |
-| **06 / 06A** | Native AI Architecture + **API-First Strategy** | **Complete** | Commits `4e3767c`, `336167c` |
-| **07** | Virtual Vault, Series & Automation Studio, Workflows A–J, 25 Agents | **Complete** | Commit `fd72e07` |
-| **08** | Export Center (`/queue`), Approval & Publishing Studio (`/approvals`), Analytics Studio (`/analytics`) | **Complete** | Commit `d6518a7` |
-| **09** | Commercial Systems, Wallet (`/billing`, `/settings`), Razorpay Integrity, FinOps Simulator & 5-Role Admin RBAC (`/admin`) | **Complete** | Commit `b32c5b5` |
-| **10** | Full Application Audit, Security Hardening (`DEF-01..05`), 12 Media Artifacts & Launch Gate Assessment | **Complete** | Commit `bb0fdb2` |
-| **11** | Screens 26–33: Public Website, Auth, Pricing, Features, Onboarding, Recovery, Help Center, Legal & SEO | **Complete** | Commit `aa5f5b6` |
-| **12A–12B** | **Final Verification, `/pricing` SSR Env Fix (`DEF-11`), `/how-it-works` Honesty (`DEF-12`), `.vercelignore` & Prod Infra Docs** | **Complete Within Scope (`INR 0`)** | **Current Stop Boundary — Zero Paid API Calls / Zero External Deploys** |
-| **12C–12F** | Vercel Preview (12C) -> Production & Render Worker (12D) -> Private Beta 3–5 Users (12E) -> Live Razorpay Public Launch (12F) | Planned | Gated on `OWNER-ACTION-REGISTER.md` & `LAUNCH-GATE-STATUS.md` |
+| **00–11** | Full 33 Screens, Core Engines, Commercial & Public Site | **Complete** | Commits `cf702c0`..`aa5f5b6` |
+| **12A–12B** | Launch Readiness, `/pricing` SSR Env Fix (`DEF-11`), `.vercelignore`, 20-Gate Register | **Complete Locally** | Commit `47f574b` |
+| **13** | **Production Error Intelligence, Isolated Config Health, Resilient `/pricing` Boundary, Customer Feedback Triage, AI Quality Ledger, EN/TE/HI Glossary, FlowEditor Proxy Plan, FlowRender Presets & Evidence Router** | **Complete Locally (`INR 0`)** | `68/68` tests PASS (`5060.33ms`), `tsc` `0`, `vite build` `5.09s` |
+| **12C–12F** | Vercel Preview (12C) -> Production & Render Worker (12D) -> Private Beta 3–5 Users (12E) -> Public Commercial Billing (12F) | Planned | Held strictly on explicit owner approvals |

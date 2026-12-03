@@ -45,8 +45,9 @@ function HelpCenterPage() {
   const [selectedSlug, setSelectedSlug] = useState<string>("create-account-and-first-project");
   const [helpfulVotes, setHelpfulVotes] = useState<Record<string, boolean>>({});
 
-  // Support ticket form
-  const [ticketCat, setTicketCat] = useState("billing_credits");
+  // Support ticket / feedback form
+  const [ticketCat, setTicketCat] = useState("app_bug");
+  const [affectedFeature, setAffectedFeature] = useState("general_workspace");
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
   const [projectRef, setProjectRef] = useState("");
@@ -72,6 +73,7 @@ function HelpCenterPage() {
       const localRes = localTicketStore.submitTicket({
         ownerUserId: currentUserId,
         category: ticketCat,
+        affectedFeature,
         subject,
         description,
         projectRef: projectRef || null,
@@ -252,14 +254,33 @@ function HelpCenterPage() {
                       onChange={(e) => setTicketCat(e.target.value)}
                       className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-xs"
                     >
-                      <option value="billing_credits">Billing &amp; Credits</option>
-                      <option value="video_export">Video Render / Export</option>
-                      <option value="account_access">Account &amp; Sign In</option>
-                      <option value="bug_report">Bug Report</option>
+                      <option value="app_bug">Application Bug</option>
+                      <option value="generation_quality">Generation Quality Issue</option>
+                      <option value="video_render">Video Rendering Problem</option>
+                      <option value="narration_issue">Incorrect Narration</option>
+                      <option value="subtitle_issue">Subtitle Sync / Unicode Issue</option>
+                      <option value="billing_credits">Billing Issue</option>
+                      <option value="missing_credits">Missing Credits</option>
+                      <option value="workflow_difficulty">Difficult Workflow</option>
+                      <option value="feature_request">Feature Request</option>
+                      <option value="general_suggestion">General Suggestion</option>
                     </select>
                   </div>
                   <div>
-                    <label className="text-muted-foreground block mb-1">Project / Job Ref (Optional)</label>
+                    <label className="text-muted-foreground block mb-1">Affected Feature / Project Ref</label>
+                    <select
+                      value={affectedFeature}
+                      onChange={(e) => setAffectedFeature(e.target.value)}
+                      className="w-full rounded-lg border border-border bg-secondary px-3 py-2 text-xs mb-2"
+                    >
+                      <option value="general_workspace">General Workspace</option>
+                      <option value="script_editor">Script &amp; Story Editor</option>
+                      <option value="timeline_editor">FlowEditor Timeline</option>
+                      <option value="flow_render">FlowRender Video Export</option>
+                      <option value="voiceover_audio">Voiceover &amp; Audio</option>
+                      <option value="subtitles">Subtitle Studio</option>
+                      <option value="billing_pricing">Pricing &amp; Billing</option>
+                    </select>
                     <Input
                       value={projectRef}
                       onChange={(e) => setProjectRef(e.target.value)}
