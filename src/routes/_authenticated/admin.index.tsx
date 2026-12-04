@@ -15,6 +15,7 @@ import { AdminNativeRuntimePanel } from "@/components/admin/AdminNativeRuntimePa
 import { AdminCommercialControlSuite } from "@/components/admin/AdminCommercialControlSuite";
 import { AdminGrowthControlSuite } from "@/components/admin/AdminGrowthControlSuite";
 import { AdminAiCostIntelligenceSuite } from "@/components/admin/AdminAiCostIntelligenceSuite";
+import { AdminInfrastructureControlCenter } from "@/components/admin/AdminInfrastructureControlCenter";
 
 export const Route = createFileRoute("/_authenticated/admin/")({ component: AdminPanel });
 
@@ -222,6 +223,8 @@ function AdminPanel() {
       />
 
       <AdminAiCostIntelligenceSuite />
+
+      <AdminInfrastructureControlCenter />
 
       <AdminNativeRuntimePanel />
     </div>

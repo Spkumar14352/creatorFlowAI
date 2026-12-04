@@ -24,22 +24,24 @@ export const Route = createFileRoute("/_authenticated/billing")({
   }),
   validateSearch: (s: Record<string, unknown>): { welcome?: number } => (s.welcome ? { welcome: 1 } : {}),
   component: BillingPage,
-  errorComponent: ({ error, reset }) => {
-    const router = useRouter();
-    return (
-      <div className="max-w-2xl mx-auto p-6 glass rounded-2xl mt-8">
-        <h2 className="text-lg font-semibold text-red-400">Could not load billing</h2>
-        <p className="text-sm text-muted-foreground mt-1">{error instanceof Error ? error.message : String(error)}</p>
-        <button
-          onClick={() => { router.invalidate(); reset(); }}
-          className="mt-4 px-4 py-2 rounded-lg gradient-primary text-white text-sm">
-          Retry
-        </button>
-      </div>
-    );
-  },
+  errorComponent: BillingErrorBoundary,
   notFoundComponent: () => <div className="p-8 text-center text-muted-foreground">Not found</div>,
 });
+
+function BillingErrorBoundary({ error, reset }: { error: unknown; reset: () => void }) {
+  const router = useRouter();
+  return (
+    <div className="max-w-2xl mx-auto p-6 glass rounded-2xl mt-8">
+      <h2 className="text-lg font-semibold text-red-400">Could not load billing</h2>
+      <p className="text-sm text-muted-foreground mt-1">{error instanceof Error ? error.message : String(error)}</p>
+      <button
+        onClick={() => { router.invalidate(); reset(); }}
+        className="mt-4 px-4 py-2 rounded-lg gradient-primary text-white text-sm">
+        Retry
+      </button>
+    </div>
+  );
+}
 
 type Sub = {
   id: string;

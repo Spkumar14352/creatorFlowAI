@@ -68,3 +68,5 @@ export * from "./enterprise-multitenant";
 export * from "./enterprise-collaboration";
 export * from "./enterprise-finops";
 export * from "./workspace-client";
+// Phase 18 Infrastructure Scaling, Fair Scheduler, Storage Lifecycle, HA Controls & Capacity FinOps
+export * from "./infrastructure-scaling";
