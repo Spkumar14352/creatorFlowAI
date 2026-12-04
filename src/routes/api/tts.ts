@@ -48,6 +48,19 @@ export const Route = createFileRoute("/api/tts")({
         }
         const lang = langInfo.id;
         const v3Code = langInfo.voice === "v3" ? langInfo.code : null;
+        const modelEndpoint = v3Code ? "fal-ai/elevenlabs/tts/eleven-v3" : "fal-ai/elevenlabs/tts/turbo-v2.5";
+        const { assertServerGenerationCostSafety, serverProviderReliabilityGuard } = await import(
+          "@/lib/production/model-intelligence"
+        );
+        const safety = assertServerGenerationCostSafety({
+          provider: "fal.ai",
+          modelId: modelEndpoint,
+          unitPriceUsd: v3Code ? 0.0002 : 0.0001,
+          units: clipped.length,
+        });
+        if (!safety.allowed) {
+          return jsonError(safety.reason ?? "Voice generation temporarily paused by cost guard.", 503);
+        }
         const credits = voiceoverClipCredits(clipped.length, lang) * ACTION_COSTS.tts_per_100_chars;
         let reservation: Awaited<ReturnType<typeof chargeCredits>>;
         try {
@@ -75,15 +88,18 @@ export const Route = createFileRoute("/api/tts")({
         }
         const out = (await upstream.json().catch(() => ({}))) as { audio?: { url?: string }; detail?: unknown };
         if (!upstream.ok || !out.audio?.url) {
+          serverProviderReliabilityGuard.recordFailure({ provider: "fal.ai" });
           await reservation.refund(`provider_${upstream.status}`);
           return jsonError(`TTS failed (${upstream.status}): ${JSON.stringify(out.detail ?? out).slice(0, 300)}`, upstream.status || 502);
         }
 
         const audio = await fetch(out.audio.url);
         if (!audio.ok || !audio.body) {
+          serverProviderReliabilityGuard.recordFailure({ provider: "fal.ai" });
           await reservation.refund("download_failed");
           return jsonError("Could not download generated audio", 502);
         }
+        serverProviderReliabilityGuard.recordSuccess("fal.ai");
         await reservation.finalize();
         return new Response(audio.body, {
           headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" },

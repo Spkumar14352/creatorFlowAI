@@ -39,6 +39,20 @@ export const Route = createFileRoute("/api/generate-video-clip")({
         const { isFalConfigured, falSubmit } = await import("@/lib/fal.server");
         if (!isFalConfigured()) return Response.json({ ok: false, reason: "video_model_not_configured" });
 
+        const { assertServerGenerationCostSafety, serverProviderReliabilityGuard } = await import(
+          "@/lib/production/model-intelligence"
+        );
+        const billableSeconds = Math.max(seconds, model.minBilledSeconds);
+        const safety = assertServerGenerationCostSafety({
+          provider: "fal.ai",
+          modelId: model.endpoint,
+          unitPriceUsd: model.usdPerSecond,
+          units: billableSeconds,
+        });
+        if (!safety.allowed) {
+          return Response.json({ ok: false, reason: safety.reason ?? "blocked_by_cost_guard" }, { status: 503 });
+        }
+
         const { chargeCredits } = await import("@/lib/credits-guard.server");
         let reservation: Awaited<ReturnType<typeof chargeCredits>>;
         try {
@@ -75,6 +89,7 @@ export const Route = createFileRoute("/api/generate-video-clip")({
         try {
           const job = await falSubmit(model.endpoint, input);
           if (!reservation.ledgerId) throw new Error("No credit reservation");
+          serverProviderReliabilityGuard.recordSuccess("fal.ai");
           const { signClipToken } = await import("@/lib/motion-clips.server");
           const token = signClipToken({
             u: userId, l: reservation.ledgerId, s: job.statusUrl, r: job.responseUrl,
@@ -82,6 +97,7 @@ export const Route = createFileRoute("/api/generate-video-clip")({
           });
           return Response.json({ ok: true, token, credits, seconds, model: model.endpoint });
         } catch (e) {
+          serverProviderReliabilityGuard.recordFailure({ provider: "fal.ai", uncertainCompletion: true });
           await reservation.refund("provider_submit_failed");
           return Response.json({ ok: false, reason: (e instanceof Error ? e.message : String(e)).slice(0, 300) }, { status: 502 });
         }

@@ -13,11 +13,11 @@
 | `SUPABASE_SECRET_KEY` | Optional fallback (`sb_secret_*`) in `client.server.ts` | **Server-Only Secret** | Optional | Absent (using Service Role) | Optional fallback |
 | `OPENROUTER_API_KEY` | FlowWriter, FlowResearch, FlowTranslate, Publish Kit | **Server-Only Secret** | Required for AI text | **Present** | Required for Text AI |
 | `AI_MODEL_MAP` | Optional JSON override map | **Server-Only** | Optional | Absent (defaults active) | Optional |
-| `FAL_KEY` | FlowImage (`generate-image.ts`), FlowMotion (`generate-video-clip.ts`), FlowVoice (`tts.ts`) | **Server-Only Secret** | Required for cloud media AI | **Present** | Required for Cloud Image/Video/TTS |
-| `PIXABAY_API_KEY` | Royalty-free stock search | **Server-Only Secret** | Optional | **Present** | Optional |
-| `RAZORPAY_KEY_ID` | Razorpay Checkout Key ID | Server/Public config | Required for billing | **Present** | Must use Live key ONLY when live launch approved |
-| `RAZORPAY_KEY_SECRET` | Razorpay server orders & checkout HMAC verify (`razorpay.functions.ts`) | **Server-Only Secret** | Required for billing | **Present** | Required (Server-Only) |
-| `RAZORPAY_WEBHOOK_SECRET` | Razorpay webhook HMAC verification (`/api/public/webhooks/razorpay`) | **Server-Only Secret** | Required for billing | **Present** | Required (Server-Only) |
+| `FAL_KEY` | FlowImage (`generate-image.ts`), FlowMotion (`generate-video-clip.ts`), FlowVoice (`tts.ts`) | **Server-Only Secret** | Required for cloud media AI | **Present (`len=41`, no `:`, returned `HTTP 401` on `2026-12-03`)** | Replace with valid `key_id:key_secret` key in `.env.local` & Vercel |
+| `PIXABAY_API_KEY` | Royalty-free stock search | **Server-Only Secret** | Optional | **Empty/Placeholder (`len=2`)** | Optional |
+| `RAZORPAY_KEY_ID` | Razorpay Checkout Key ID | Server/Public config | Required for billing | **Empty/Placeholder (`len=2` — DB settings fallback supported)** | Must use Test Mode (`rzp_test_*`) until Stage 12F |
+| `RAZORPAY_KEY_SECRET` | Razorpay server orders & checkout HMAC verify (`razorpay.functions.ts`) | **Server-Only Secret** | Required for billing | **Empty/Placeholder (`len=2`)** | Required (Server-Only) |
+| `RAZORPAY_WEBHOOK_SECRET` | Razorpay webhook HMAC verification (`/api/public/webhooks/razorpay`) | **Server-Only Secret** | Required for billing | **Empty/Placeholder (`len=2`)** | Required (Server-Only) |
 | `PUBLISH_CRON_SECRET` | Authenticates `agents-scheduler.ts` & `publish-scheduled.ts` cron hooks (`timingSafeSecretMatch`) | **Server-Only Secret** | Required for Vercel crons | Absent (falls back to Supabase Vault RPC) | Configure `>= 16` chars in Vercel & Vault |
 | `RENDER_WORKER_URL` / `RENDER_WORKER_TOKEN` | Off-serverless FlowRender FFmpeg worker (`flow-render.server.ts`) | **Server-Only** | **Required for Prod Video** | Absent (runs locally) | **Mandatory** before Prod Video Launch |
 | `YOUTUBE_API_KEY` / `GEMINI_API_KEY` / `STT_PROVIDER` | Live YouTube discovery, direct Gemini, automated STT | **Server-Only** | Optional / Missing | Absent | Leave unset until configured |

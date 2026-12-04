@@ -10,6 +10,7 @@ import { PLATFORMS, TONES, STYLES } from "@/lib/constants";
 import { Loader2, Download, Upload, Trash2, AlertTriangle, Sliders, ShieldCheck } from "lucide-react";
 import { exportAll, importAll, clearAll, type LocalExportBundle } from "@/lib/local-store";
 import { readPhase09Workspace, savePhase09Workspace, type CustomerAiPreferences } from "@/lib/production";
+import { EnterpriseWorkspaceHub } from "@/components/enterprise/EnterpriseWorkspaceHub";
 import JSZip from "jszip";
 
 export const Route = createFileRoute("/_authenticated/settings")({ component: SettingsPage });
@@ -105,6 +106,8 @@ function SettingsPage() {
       </form>
 
       <AiSpendPreferencesCard />
+
+      <EnterpriseWorkspaceHub />
 
       <DataAndCacheCard />
 

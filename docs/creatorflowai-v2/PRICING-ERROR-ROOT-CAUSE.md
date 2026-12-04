@@ -21,7 +21,7 @@
 3. **Database RLS & Grants Verified Clean (`supabase/migrations/20260714145822_cb272015-c9f7-4aaf-9952-855cb823aa35.sql:26,29`):**  
    Anonymous public catalog reads are explicitly permitted in SQL:  
    - `GRANT SELECT ON public.pricing_plans TO anon, authenticated;`  
-   - Policy `"Read active plans"` (`FOR SELECT TO anon, authenticated USING (is_active = true)`).  
+   - Policy `"Read active plans"` (`FOR SELECT USING (active = true OR public.has_role(auth.uid(), 'admin'::public.app_role))`) querying column `active` (`listPricingPlans()` uses `.eq("active", true)`).  
    No `SUPABASE_SERVICE_ROLE_KEY` is needed for reading `pricing_plans`.
 4. **Landing Page Resilience (`src/components/landing-pricing-tabs.tsx`):**  
    Uses non-suspense `useQuery` (`listPricingPlans()`) so transient failures render a graceful fallback rather than crashing SSR, whereas `/pricing` directly surfaces the `listPricingPlans` error state.

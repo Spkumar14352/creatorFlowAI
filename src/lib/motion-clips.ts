@@ -28,12 +28,19 @@ export type MotionModel = {
   maxSeconds: number;
 };
 
+export const MINIMAX_H3_RESOLUTION_USD_PER_SEC = {
+  "480P": 0.025,
+  "768P": 0.04,
+  "1080P": 0.08,
+} as const;
+
 export const MOTION_MODELS: Record<MotionTier, MotionModel> = {
   standard: {
     tier: "standard",
     label: "Standard motion (MiniMax H3 Turbo)",
     endpoint: "minimax/h3-max-turbo/image-to-video",
-    usdPerSecond: 0.01875,
+    // Standard fal.ai 768P rate (effective Nov 16, 2026) matching generate-video-clip.ts resolution="768P".
+    usdPerSecond: MINIMAX_H3_RESOLUTION_USD_PER_SEC["768P"],
     fixedDurations: [],
     minBilledSeconds: 5.6,
     minSeconds: 2,

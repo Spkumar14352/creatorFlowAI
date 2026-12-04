@@ -70,11 +70,11 @@ export const PROVIDER_PRICING_DISCREPANCY_REGISTER: readonly PricingDiscrepancyF
     id: "DISC-01",
     modelId: MOTION_MODELS.standard.endpoint,
     provider: "fal.ai (MiniMax H3 Turbo)",
-    legacyAssumption: "Naive per-second calc: 3.5s * $0.01875/s = $0.0656/clip",
+    legacyAssumption: "Naive/promo calcs: 3.5s * $0.01875/s = $0.0656/clip or promo floor $0.105/clip",
     verifiedBillingReality:
-      "Observed billing floor (~$0.105/clip across 21 x 3.5s clips = $2.20 total) with up to +0.7s overshoot => minBilledSeconds = 5.6s.",
+      "Standard Nov 16 2026 rates are 480P=$0.025/s, 768P=$0.040/s, 1080P=$0.080/s; output runs +0.7s longer & app sends 768P. At 5.6s floor * $0.040/s = $0.224/clip.",
     financialRisk: "high",
-    remediationRule: "Always bill max(requestedSec, 5.6s) for MiniMax H3 Turbo quotes before credit reservation.",
+    remediationRule: "Bill max(requestedSec, 5.6s) * $0.040/s (768P standard) in motion-clips.ts & server routes before credit reservation.",
     verifiedDate: "2026-12-03",
   },
   {
@@ -105,6 +105,26 @@ export const PROVIDER_PRICING_DISCREPANCY_REGISTER: readonly PricingDiscrepancyF
     verifiedBillingReality: "Unconfigured in .env.local; automatic audio STT disabled.",
     financialRisk: "low",
     remediationRule: "Mark pricing & capability unavailable cleanly rather than $0.",
+    verifiedDate: "2026-12-03",
+  },
+  {
+    id: "DISC-05",
+    modelId: "google/gemini-2.5-flash",
+    provider: "OpenRouter",
+    legacyAssumption: "Used as default mapped LLM across ai-provider.ts & registry.server.ts.",
+    verifiedBillingReality: "Live OpenRouter probe returned HTTP 404 (no provider serves google/gemini-2.5-flash anymore). Replacement candidates (google/gemini-2.5-flash-lite $0.10/$0.40 per 1M, google/gemini-3-flash-preview $0.50/$3.00 per 1M) await owner approval.",
+    financialRisk: "high",
+    remediationRule: "Mark retired/unavailable in registry and request owner approval before switching production LLM default.",
+    verifiedDate: "2026-12-03",
+  },
+  {
+    id: "DISC-06",
+    modelId: "fal-ai/elevenlabs/tts/turbo-v2.5",
+    provider: "fal.ai",
+    legacyAssumption: "Phase 16 proposal Draft listed Turbo v2.5 for Telugu & Hindi sample.",
+    verifiedBillingReality: "Supports Hindi (hi) among 32 languages; EXCLUDES Telugu (te). App /api/tts routes Telugu to eleven-v3 (2x price), while fal-ai/gemini-tts OpenAPI schema natively lists Telugu (India) and Hindi (India).",
+    financialRisk: "medium",
+    remediationRule: "Skip Telugu calls on Turbo v2.5; submit replacement benchmark proposal for fal-ai/gemini-tts before live execution.",
     verifiedDate: "2026-12-03",
   },
 ];
@@ -509,4 +529,36 @@ export function createProviderReliabilityGuard(failureThreshold = 3) {
     },
     getProviderStatus: (provider: string) => ({ ...ensure(provider) }),
   };
+}
+
+export const serverProviderReliabilityGuard = createProviderReliabilityGuard(3);
+
+export const DEFAULT_SERVER_GENERATION_CEILING_MICRO_USD = 500_000; // $0.50/generation cap
+
+/**
+ * Shared server-route preflight guard (§6 Phase 16 audit integration).
+ * Enforces missing-pricing rejection, per-generation exposure ceiling,
+ * and open provider circuit-breaker halt before credit reservation or API calls.
+ */
+export function assertServerGenerationCostSafety(input: {
+  provider: string;
+  modelId: string;
+  unitPriceUsd: number | null;
+  units: number;
+  maxAuthorizedMicroUsd?: number;
+}): { allowed: boolean; maxExposureMicroUsd: number | null; reason?: string } {
+  const status = serverProviderReliabilityGuard.getProviderStatus(input.provider);
+  if (status.circuitOpen) {
+    return {
+      allowed: false,
+      maxExposureMicroUsd: null,
+      reason: `Circuit breaker open for "${input.provider}" (consecutiveFailures=${status.consecutiveFailures}, uncertainBillingHolds=${status.uncertainBillingHolds}).`,
+    };
+  }
+  return checkChargeableExposureGuard({
+    modelId: input.modelId,
+    unitPriceUsd: input.unitPriceUsd,
+    units: input.units,
+    maxAuthorizedMicroUsd: input.maxAuthorizedMicroUsd ?? DEFAULT_SERVER_GENERATION_CEILING_MICRO_USD,
+  });
 }

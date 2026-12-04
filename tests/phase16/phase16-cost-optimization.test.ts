@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import test from "node:test";
 import {
   PROVIDER_PRICING_DISCREPANCY_REGISTER,
+  assertServerGenerationCostSafety,
   auditPromptTokenOptimization,
   buildAiModelIntelligenceRegistry,
   buildCustomerCostPreview,
@@ -16,11 +17,13 @@ import {
 import {
   BENCHMARK_CATEGORY_WEIGHTS,
   CONTROLLED_LIVE_BENCHMARK_PROPOSAL,
+  CONTROLLED_REPLACEMENT_BENCHMARK_PROPOSAL,
   SELECTIVE_NATIVE_MIGRATION_ROADMAP,
   analyzeSubscriptionProfitability,
   createModelBenchmarkSuite,
   simulateNativeMigrationEconomics,
 } from "../../src/lib/production/model-benchmarking.ts";
+import { MOTION_MODELS, motionClipCredits } from "../../src/lib/motion-clips.ts";
 import { routeProductionEngine } from "../../src/lib/production/engine-router.ts";
 import { updateSceneSelectively, convertScriptToStoryboardScenes, createInitialScriptDocument } from "../../src/lib/production/studio-models.ts";
 import { InMemoryCreditLedger } from "../../src/lib/production/credit-integrity.ts";
@@ -252,4 +255,48 @@ test("Scenario G, H, I & J (§35, §§18–29): Benchmarks, Migration Break-Even
   const sql = readFileSync(resolve(ROOT, "supabase/migrations/20261202000700_phase16_cost_benchmarks.sql"), "utf8");
   assert.equal(sql.includes("ENABLE ROW LEVEL SECURITY"), true);
   assert.equal(sql.includes("ai_model_benchmarks"), true);
+});
+
+test("Server Integration, Corrected MiniMax 768P Pricing, Gitignore & Replacement Proposal (§§2, 3, 5, 6)", () => {
+  // 1. MiniMax H3 768P Nov 16 standard rate ($0.040/s * 5.6s = $0.224 -> 42 credits)
+  assert.equal(MOTION_MODELS.standard.usdPerSecond, 0.04);
+  assert.equal(motionClipCredits("standard", 3.5), 42);
+
+  // 2. Server preflight guard blocks missing pricing & over-budget exposure
+  const missingPrice = assertServerGenerationCostSafety({
+    provider: "test-provider",
+    modelId: "experimental/unpriced-preview",
+    unitPriceUsd: null,
+    units: 1,
+  });
+  assert.equal(missingPrice.allowed, false);
+  const overCap = assertServerGenerationCostSafety({
+    provider: "test-provider",
+    modelId: "fal-ai/kling-video",
+    unitPriceUsd: 0.7,
+    units: 1,
+  });
+  assert.equal(overCap.allowed, false);
+
+  // 3. Actual API server routes enforce assertServerGenerationCostSafety
+  for (const relPath of [
+    "src/routes/api/generate-image.ts",
+    "src/routes/api/generate-video-clip.ts",
+    "src/routes/api/tts.ts",
+    "src/lib/model-studio.functions.ts",
+  ]) {
+    const src = readFileSync(resolve(ROOT, relPath), "utf8");
+    assert.equal(src.includes("assertServerGenerationCostSafety"), true, `${relPath} must wire Phase 16 server safety guard`);
+  }
+
+  // 4. .gitignore blocks bare .env and nested **/.env while keeping !.env.example
+  const gitignore = readFileSync(resolve(ROOT, ".gitignore"), "utf8");
+  assert.equal(/(^|\r?\n)\.env(\r?\n|$)/.test(gitignore), true);
+  assert.equal(gitignore.includes("**/.env"), true);
+  assert.equal(gitignore.includes("!.env.example"), true);
+
+  // 5. Replacement benchmark proposal awaits owner approval & stays <= $0.45
+  assert.equal(CONTROLLED_REPLACEMENT_BENCHMARK_PROPOSAL.status, "awaiting_owner_approval");
+  const revSum = CONTROLLED_REPLACEMENT_BENCHMARK_PROPOSAL.cases.reduce((s, c) => s + c.estUsd, 0);
+  assert.equal(revSum <= CONTROLLED_REPLACEMENT_BENCHMARK_PROPOSAL.maxTotalAuthorizedUsd, true);
 });

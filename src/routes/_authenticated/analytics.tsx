@@ -28,6 +28,7 @@ import {
   type SocialPlatformId,
 } from "@/lib/production";
 import { toast } from "sonner";
+import { TeamAnalyticsPanel } from "@/components/enterprise/TeamAnalyticsPanel";
 
 export const Route = createFileRoute("/_authenticated/analytics")({
   head: () => ({
@@ -268,6 +269,8 @@ function AnalyticsPage() {
           ))}
         </div>
       )}
+
+      <TeamAnalyticsPanel />
     </div>
   );
 }

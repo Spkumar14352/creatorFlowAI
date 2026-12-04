@@ -20,10 +20,12 @@ No model is blindly reported active or free (`$0`). Statuses are computed dynami
 ## 3. Empirically Audited Discrepancy Register (`PROVIDER_PRICING_DISCREPANCY_REGISTER`)
 | ID | Model / Provider | Legacy Assumption | Verified Billing Reality | Financial Risk | Remediation Rule |
 |---|---|---|---|---|---|
-| **DISC-01** | `minimax/h3-max-turbo/image-to-video` (`fal.ai`) | `3.5s * $0.01875/s = $0.0656/clip` | Observed billing floor `~$0.105/clip` across `21 x 3.5s = $2.20` (`minBilledSeconds = 5.6s`, up to `+0.7s` overshoot) | High | Bill `max(requestedSec, 5.6s)` before credit reservation |
+| **DISC-01** | `minimax/h3-max-turbo/image-to-video` (`fal.ai`) | Historical promo/naive `$0.01875/s` (`$0.0656` or `$0.105` promo floor) | Standard Nov 16 2026 rates: `480P=$0.025/s`, `768P=$0.040/s`, `1080P=$0.080/s`; app sends `768P` + `+0.7s` overshoot => `5.6s * $0.040 = $0.224/clip` | High | Updated `motion-clips.ts` (`usdPerSecond = 0.04`, `minBilledSeconds = 5.6`, `42` credits) & server route preflight |
 | **DISC-02** | `minimax/h3-max-turbo` & `fal-ai/kling-video` | Defined outside `UNIFIED_MODEL_CATALOG` | Kling fixed `[5, 10]s` vs MiniMax `5.6s` floor vs Seedance linear pricing | Medium | Unified into `buildAiModelIntelligenceRegistry` |
-| **DISC-03** | `google/gemini-2.5-flash` & `claude-sonnet-4` (`OpenRouter`) | Uncapped retry token estimates | Unbounded retries / prompt bloat expand cost | Medium | Enforce context caps + block auto-retry on `uncertainCompletion` |
+| **DISC-03** | `google/gemini-2.5-flash` & `claude-sonnet-4` (`OpenRouter`) | Uncapped retry token estimates | Unbounded retries / prompt bloat expand cost | Medium | Enforce context caps + `assertServerGenerationCostSafety` zero-retry on `uncertainCompletion` |
 | **DISC-04** | `STT_PROVIDER` (Unconfigured) | Risk of assuming `$0` when absent | Missing key disables automated audio STT | Low | Report pricing/capability unavailable cleanly (never `$0`) |
+| **DISC-05** | `google/gemini-2.5-flash` (`OpenRouter`) | Active production LLM default | **Live OpenRouter probe returned `HTTP 404`** ("no provider serves this model anymore") | **High** | Candidates: `google/gemini-2.5-flash-lite` (`$0.10/$0.40/1M`) or `google/gemini-3-flash-preview` (`$0.50/$3.00/1M`) awaiting owner approval |
+| **DISC-06** | `fal-ai/elevenlabs/tts/turbo-v2.5` (`fal.ai`) | Draft benchmark included Telugu + Hindi | Supports Hindi (`hi`, 32 langs); **excludes Telugu (`te`)** (`eleven-v3` in `/api/tts`) | Medium | Skip Telugu on `turbo-v2.5`; propose `fal-ai/gemini-tts` (`prop_live_bmk_2026_12_rev2`) |
 
 ## 4. Admin Visibility
 Inspectable in Screen 28 Admin AI Cost & Benchmarking Suite ([`AdminAiCostIntelligenceSuite.tsx`](file:///d:/Work/Non-Project/APP/creatorFlowAI/src/components/admin/AdminAiCostIntelligenceSuite.tsx)) under **Pricing Discrepancy Audit** and **Model Intelligence**.

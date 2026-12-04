@@ -49,6 +49,7 @@ import {
   ErrorRetryState,
   MockDataBadge,
 } from "@/components/studio/page-primitives";
+import { TeamProjectCollabPanel } from "@/components/enterprise/TeamProjectCollabPanel";
 
 export const Route = createFileRoute("/_authenticated/projects/")({
   component: ProjectsWorkspacePage,
@@ -871,6 +872,7 @@ function ProjectsWorkspacePage() {
           )}
         </div>
       </div>
+      <TeamProjectCollabPanel />
     </div>
   );
 }

@@ -85,6 +85,19 @@ export const startModelGenerationFn = createServerFn({ method: "POST" })
     if (!isFalConfigured())
       throw new Error("Model Studio is not configured yet (missing FAL_KEY).");
 
+    const { assertServerGenerationCostSafety, serverProviderReliabilityGuard } = await import(
+      "@/lib/production/model-intelligence"
+    );
+    const safety = assertServerGenerationCostSafety({
+      provider: "fal.ai",
+      modelId: model.endpoint,
+      unitPriceUsd: Number.isFinite(providerCostUsd) ? providerCostUsd : null,
+      units: 1,
+    });
+    if (!safety.allowed) {
+      throw new Error(safety.reason ?? "Generation blocked by Phase 16 cost guard");
+    }
+
     const { chargeCredits } = await import("@/lib/credits-guard.server");
     const reservation = await chargeCredits({
       userId: context.userId,
@@ -99,7 +112,9 @@ export const startModelGenerationFn = createServerFn({ method: "POST" })
         model.endpoint,
         buildFalInput(model, { prompt: data.prompt, durationSec, aspectRatio, voice }),
       );
+      serverProviderReliabilityGuard.recordSuccess("fal.ai");
     } catch (e) {
+      serverProviderReliabilityGuard.recordFailure({ provider: "fal.ai", uncertainCompletion: true });
       await reservation.refund(e instanceof Error ? e.message : "submit_failed");
       throw e;
     }
